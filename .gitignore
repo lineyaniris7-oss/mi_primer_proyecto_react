@@ -1,0 +1,17 @@
+# Variables de entorno
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
