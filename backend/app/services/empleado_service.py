@@ -35,6 +35,8 @@ def crear_empleado(db: Session, datos: EmpleadoCreate):
 
     # Crear la cuenta del empleado
     empleado = Usuario(
+        nombre=datos.nombre.strip(),
+        apellido=datos.apellido.strip(),
         correo=correo,
         password_hash=hashear_password(datos.contrasena),
         rol_id=rol.id
@@ -50,6 +52,8 @@ def crear_empleado(db: Session, datos: EmpleadoCreate):
 
     return {
         "id": empleado.id,
+        "nombre": empleado.nombre,
+        "apellido": empleado.apellido,
         "correo": empleado.correo,
         "rol": rol.nombre,
         "mensaje": "Empleado creado correctamente."
@@ -68,6 +72,8 @@ def listar_empleados(db: Session):
     return [
         {
             "id": empleado.id,
+            "nombre": empleado.nombre,
+            "apellido": empleado.apellido,
             "correo": empleado.correo,
             "rol": empleado.rol.nombre,
             "activo": empleado.activo
@@ -111,6 +117,8 @@ def desactivar_empleado(db: Session, empleado_id: int):
     return {
         "mensaje": "Empleado desactivado correctamente.",
         "id": empleado.id,
+        "nombre": empleado.nombre,
+        "apellido": empleado.apellido,
         "correo": empleado.correo,
         "activo": empleado.activo
     }

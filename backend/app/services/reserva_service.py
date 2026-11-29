@@ -2,18 +2,102 @@
 from datetime import date
 
 from fastapi import HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
-from app.models.modelos import Reserva, Servicio, Usuario
+from app.models.modelos import (
+    ConfiguracionFlota,
+    Reserva,
+    Servicio,
+    Usuario,
+)
 from app.schemas.reserva import ReservaCreate, ReservaActualizar
 
 
-def crear_reserva(
+ESTADOS_ACTIVOS = ["pendiente", "confirmada"]
+
+
+def obtener_flota_bloqueada(db: Session):
+    configuracion = (
+        db.query(ConfiguracionFlota)
+        .with_for_update()
+        .first()
+    )
+
+    if not configuracion:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="La empresa todavía no ha configurado su flota.",
+        )
+
+    return configuracion
+
+
+def calcular_capacidad_diaria(configuracion: ConfiguracionFlota):
+    buses_operativos = min(
+        configuracion.buses_diarios,
+        configuracion.guias_diarios,
+    )
+    return buses_operativos * configuracion.capacidad_bus
+
+
+def contar_personas_reservadas(
     db: Session,
-    datos: ReservaCreate,
-    usuario: Usuario,
+    fecha_reserva: date,
+    excluir_reserva_id: int | None = None,
 ):
+    consulta = db.query(
+        func.coalesce(func.sum(Reserva.personas), 0)
+    ).filter(
+        Reserva.fecha_reserva == fecha_reserva,
+        Reserva.estado.in_(ESTADOS_ACTIVOS),
+    )
+
+    if excluir_reserva_id is not None:
+        consulta = consulta.filter(
+            Reserva.id != excluir_reserva_id
+        )
+
+    return consulta.scalar() or 0
+
+
+# CONSULTAR DISPONIBILIDAD POR FECHA
+def consultar_disponibilidad(db: Session, fecha_reserva: date):
+    if fecha_reserva < date.today():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La fecha no puede estar en el pasado.",
+        )
+
+    configuracion = db.query(ConfiguracionFlota).first()
+
+    if not configuracion:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="La empresa todavía no ha configurado su flota.",
+        )
+
+    buses_operativos = min(
+        configuracion.buses_diarios,
+        configuracion.guias_diarios,
+    )
+
+    capacidad = calcular_capacidad_diaria(configuracion)
+    ocupados = contar_personas_reservadas(db, fecha_reserva)
+    disponibles = max(capacidad - ocupados, 0)
+
+    return {
+        "fecha": fecha_reserva,
+        "buses_operativos": buses_operativos,
+        "capacidad_total": capacidad,
+        "personas_reservadas": ocupados,
+        "cupos_disponibles": disponibles,
+    }
+
+
+# CREAR RESERVA
+def crear_reserva(db: Session, datos: ReservaCreate, usuario: Usuario):
     if not usuario.cliente or not usuario.cliente.activo:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -27,14 +111,14 @@ def crear_reserva(
         )
 
     try:
-        # Bloquear el servicio mientras se comprueban y descuentan los cupos.
+        configuracion = obtener_flota_bloqueada(db)
+
         servicio = (
             db.query(Servicio)
             .filter(
                 Servicio.id == datos.servicio_id,
                 Servicio.activo.is_(True),
             )
-            .with_for_update()
             .first()
         )
 
@@ -44,10 +128,19 @@ def crear_reserva(
                 detail="El servicio no existe o está inactivo.",
             )
 
-        if datos.personas > servicio.cupos:
+        capacidad = calcular_capacidad_diaria(configuracion)
+        ocupados = contar_personas_reservadas(
+            db, datos.fecha_reserva
+        )
+        disponibles = capacidad - ocupados
+
+        if datos.personas > disponibles:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No hay suficientes cupos disponibles.",
+                detail=(
+                    "No hay suficientes cupos para esta fecha. "
+                    f"Disponibles: {max(disponibles, 0)} personas."
+                ),
             )
 
         reserva = Reserva(
@@ -58,18 +151,19 @@ def crear_reserva(
             estado="pendiente",
         )
 
-        servicio.cupos -= datos.personas
-
         db.add(reserva)
         db.commit()
         db.refresh(reserva)
 
-        return reserva
+        return obtener_reserva(
+            db,
+            reserva.id,
+            usuario,
+        )
 
     except HTTPException:
         db.rollback()
         raise
-
     except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
@@ -78,8 +172,17 @@ def crear_reserva(
         )
 
 
+# CONSULTA BASE CON RELACIONES
+def consulta_reservas_con_relaciones(db: Session):
+    return db.query(Reserva).options(
+        joinedload(Reserva.cliente),
+        joinedload(Reserva.servicio),
+    )
+
+
+# LISTAR RESERVAS
 def listar_reservas(db: Session, usuario: Usuario):
-    consulta = db.query(Reserva)
+    consulta = consulta_reservas_con_relaciones(db)
 
     if usuario.rol.nombre == "Cliente":
         if not usuario.cliente or not usuario.cliente.activo:
@@ -92,12 +195,9 @@ def listar_reservas(db: Session, usuario: Usuario):
     return consulta.order_by(Reserva.id.desc()).all()
 
 
-def obtener_reserva(
-    db: Session,
-    reserva_id: int,
-    usuario: Usuario,
-):
-    consulta = db.query(Reserva).filter(
+# OBTENER UNA RESERVA
+def obtener_reserva(db: Session, reserva_id: int, usuario: Usuario):
+    consulta = consulta_reservas_con_relaciones(db).filter(
         Reserva.id == reserva_id
     )
 
@@ -123,13 +223,11 @@ def obtener_reserva(
     return reserva
 
 
-def cancelar_reserva(
-    db: Session,
-    reserva_id: int,
-    usuario: Usuario,
-):
+# CANCELAR RESERVA
+def cancelar_reserva(db: Session, reserva_id: int, usuario: Usuario):
     try:
-        # Bloquear la reserva para evitar cancelaciones simultáneas.
+        configuracion = obtener_flota_bloqueada(db)
+
         reserva = (
             db.query(Reserva)
             .filter(Reserva.id == reserva_id)
@@ -143,7 +241,6 @@ def cancelar_reserva(
                 detail="Reserva no encontrada.",
             )
 
-        # Verificar que el cliente sea propietario.
         if usuario.rol.nombre == "Cliente":
             if (
                 not usuario.cliente
@@ -161,34 +258,26 @@ def cancelar_reserva(
                 detail="Esta reserva ya está cancelada.",
             )
 
-        servicio = (
-            db.query(Servicio)
-            .filter(Servicio.id == reserva.servicio_id)
-            .with_for_update()
-            .first()
-        )
-
-        if not servicio:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="No se encontró el servicio asociado.",
-            )
-
-        servicio.cupos += reserva.personas
         reserva.estado = "cancelada"
+        db.flush()
+
+        capacidad = calcular_capacidad_diaria(configuracion)
+        ocupados = contar_personas_reservadas(
+            db, reserva.fecha_reserva
+        )
+        disponibles = capacidad - ocupados
 
         db.commit()
         db.refresh(reserva)
 
         return {
             "mensaje": "Reserva cancelada correctamente.",
-            "cupos_disponibles": servicio.cupos,
+            "cupos_disponibles": max(disponibles, 0),
         }
 
     except HTTPException:
         db.rollback()
         raise
-
     except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
@@ -197,6 +286,7 @@ def cancelar_reserva(
         )
 
 
+# ACTUALIZAR RESERVA
 def actualizar_reserva(
     db: Session,
     reserva_id: int,
@@ -204,7 +294,8 @@ def actualizar_reserva(
     usuario: Usuario,
 ):
     try:
-        # Bloquear la reserva durante la actualización.
+        configuracion = obtener_flota_bloqueada(db)
+
         reserva = (
             db.query(Reserva)
             .filter(Reserva.id == reserva_id)
@@ -218,7 +309,6 @@ def actualizar_reserva(
                 detail="Reserva no encontrada.",
             )
 
-        # Verificar propiedad para clientes.
         if usuario.rol.nombre == "Cliente":
             if (
                 not usuario.cliente
@@ -244,18 +334,20 @@ def actualizar_reserva(
                 detail="Debes enviar al menos un campo para actualizar.",
             )
 
-        # Validar el estado antes de modificar los cupos.
-        if "estado" in cambios:
-            if cambios["estado"] not in ["pendiente", "confirmada"]:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="El estado debe ser pendiente o confirmada.",
-                )
+        nueva_fecha = cambios.get(
+            "fecha_reserva", reserva.fecha_reserva
+        )
+        nuevas_personas = cambios.get(
+            "personas", reserva.personas
+        )
 
-        if (
-            "fecha_reserva" in cambios
-            and cambios["fecha_reserva"] < date.today()
-        ):
+        if nueva_fecha is None or nuevas_personas is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="La fecha y la cantidad de personas son obligatorias.",
+            )
+
+        if nueva_fecha < date.today():
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="La fecha de reserva no puede estar en el pasado.",
@@ -264,7 +356,6 @@ def actualizar_reserva(
         servicio = (
             db.query(Servicio)
             .filter(Servicio.id == reserva.servicio_id)
-            .with_for_update()
             .first()
         )
 
@@ -274,26 +365,27 @@ def actualizar_reserva(
                 detail="El servicio no existe o está inactivo.",
             )
 
-        nuevas_personas = cambios.get(
-            "personas",
-            reserva.personas,
+        capacidad = calcular_capacidad_diaria(configuracion)
+
+        ocupados = contar_personas_reservadas(
+            db,
+            nueva_fecha,
+            excluir_reserva_id=reserva.id,
         )
 
-        diferencia = nuevas_personas - reserva.personas
+        disponibles = capacidad - ocupados
 
-        if diferencia > servicio.cupos:
+        if nuevas_personas > disponibles:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No hay suficientes cupos disponibles.",
+                detail=(
+                    "No hay suficientes cupos para esta fecha. "
+                    f"Disponibles: {max(disponibles, 0)} personas."
+                ),
             )
 
-        servicio.cupos -= diferencia
-
-        if "fecha_reserva" in cambios:
-            reserva.fecha_reserva = cambios["fecha_reserva"]
-
-        if "personas" in cambios:
-            reserva.personas = nuevas_personas
+        reserva.fecha_reserva = nueva_fecha
+        reserva.personas = nuevas_personas
 
         if "estado" in cambios:
             reserva.estado = cambios["estado"]
@@ -301,12 +393,15 @@ def actualizar_reserva(
         db.commit()
         db.refresh(reserva)
 
-        return reserva
+        return obtener_reserva(
+            db,
+            reserva.id,
+            usuario,
+        )
 
     except HTTPException:
         db.rollback()
         raise
-
     except SQLAlchemyError:
         db.rollback()
         raise HTTPException(

@@ -1,5 +1,5 @@
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import (
@@ -26,14 +26,13 @@ class ReservaCreate(BaseModel):
             raise ValueError(
                 "La fecha de reserva no puede ser anterior a hoy."
             )
-
         return valor
 
 
 class ReservaActualizar(BaseModel):
     fecha_reserva: date | None = None
     personas: int | None = Field(default=None, gt=0)
-    estado: EstadoReserva | None = None
+    estado: Literal["pendiente", "confirmada"] | None = None
 
     @model_validator(mode="after")
     def validar_campos(self):
@@ -41,6 +40,12 @@ class ReservaActualizar(BaseModel):
             raise ValueError(
                 "Debes enviar al menos un campo para actualizar."
             )
+
+        for campo in self.model_fields_set:
+            if getattr(self, campo) is None:
+                raise ValueError(
+                    f"El campo {campo} no puede estar vacío."
+                )
 
         if (
             self.fecha_reserva is not None
@@ -60,5 +65,29 @@ class ReservaOut(BaseModel):
     fecha_reserva: date
     personas: int
     estado: EstadoReserva
+    creado_en: datetime | None = None
+
+    nombre_cliente: str
+    apellido_cliente: str
+    nombre_servicio: str
 
     model_config = ConfigDict(from_attributes=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def obtener_datos_relacionados(cls, datos):
+        if isinstance(datos, dict):
+            return datos
+
+        return {
+            "id": datos.id,
+            "cliente_id": datos.cliente_id,
+            "servicio_id": datos.servicio_id,
+            "fecha_reserva": datos.fecha_reserva,
+            "personas": datos.personas,
+            "estado": datos.estado,
+            "creado_en": datos.creado_en,
+            "nombre_cliente": datos.cliente.nombre,
+            "apellido_cliente": datos.cliente.apellido,
+            "nombre_servicio": datos.servicio.nombre,
+        }

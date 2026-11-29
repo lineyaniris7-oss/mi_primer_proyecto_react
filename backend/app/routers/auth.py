@@ -4,8 +4,16 @@ from sqlalchemy.orm import Session
 
 from app.database.conexion import get_db
 from app.models.modelos import Usuario
-from app.schemas.auth import LoginIn, RegistroIn, RegistroOut, TokenOut, UsuarioOut
-from app.services import auth_service
+from app.schemas.auth import (
+    LoginIn,
+    RegistroIn,
+    RegistroOut,
+    TokenOut,
+    UsuarioOut,
+    SolicitarRecuperacionIn,
+    RestablecerContrasenaIn,
+)
+from app.services import auth_service, recuperacion_service
 from app.services.seguridad import obtener_usuario_actual
 
 
@@ -28,17 +36,72 @@ def login(datos: LoginIn, db: Session = Depends(get_db)):
     return auth_service.iniciar_sesion(db, datos)
 
 
+# SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+@router.post("/solicitar-recuperacion")
+def solicitar_recuperacion(
+    datos: SolicitarRecuperacionIn,
+    db: Session = Depends(get_db)
+):
+    usuario = db.query(Usuario).filter(
+        Usuario.correo == datos.correo,
+        Usuario.activo.is_(True)
+    ).first()
+
+    # COMPROBACIÓN TEMPORAL
+    print(
+        "¿USUARIO ENCONTRADO PARA RECUPERACIÓN?:",
+        bool(usuario)
+    )
+
+    # Respuesta genérica para no revelar si el correo está registrado.
+    if usuario:
+        recuperacion_service.crear_solicitud_recuperacion(
+            db,
+            usuario
+        )
+
+    return {
+        "mensaje": (
+            "Si el correo está registrado, "
+            "recibirás instrucciones para recuperar tu contraseña."
+        )
+    }
+
+
+# RESTABLECER CONTRASEÑA
+@router.post("/restablecer-contrasena")
+def restablecer_contrasena(
+    datos: RestablecerContrasenaIn,
+    db: Session = Depends(get_db)
+):
+    return recuperacion_service.restablecer_contrasena(
+        db,
+        datos
+    )
+
+
 # OBTENER DATOS DEL USUARIO AUTENTICADO
 @router.get("/me", response_model=UsuarioOut)
 def obtener_datos_usuario(
     usuario: Usuario = Depends(obtener_usuario_actual)
 ):
-    nombre = usuario.cliente.nombre if usuario.cliente else usuario.correo
+    if usuario.rol.nombre == "Cliente" and usuario.cliente:
+        nombre_completo = (
+            f"{usuario.cliente.nombre} {usuario.cliente.apellido}"
+        ).strip()
+
+    else:
+        nombre_completo = (
+            f"{usuario.nombre or ''} {usuario.apellido or ''}"
+        ).strip()
+
+    if not nombre_completo:
+        nombre_completo = "Usuario"
 
     return {
         "id": usuario.id,
         "correo": usuario.correo,
-        "nombre": nombre,
+        "nombre": nombre_completo,
         "rol": usuario.rol.nombre
     }
 

@@ -1,4 +1,6 @@
 
+from datetime import date
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -20,6 +22,7 @@ from app.services.reserva_service import (
     obtener_reserva,
     cancelar_reserva,
     actualizar_reserva,
+    consultar_disponibilidad,
 )
 from app.services.seguridad import (
     exigir_permiso,
@@ -87,11 +90,17 @@ def listar(
     return listar_reservas(db, usuario)
 
 
+# CONSULTAR DISPONIBILIDAD POR FECHA
+@router.get("/disponibilidad/{fecha_reserva}")
+def disponibilidad(
+    fecha_reserva: date,
+    db: Session = Depends(get_db),
+):
+    return consultar_disponibilidad(db, fecha_reserva)
+
+
 # CONSULTAR UNA RESERVA
-@router.get(
-    "/{reserva_id}",
-    response_model=ReservaOut,
-)
+@router.get("/{reserva_id}", response_model=ReservaOut)
 def obtener(
     reserva_id: int,
     db: Session = Depends(get_db),

@@ -9,7 +9,17 @@ from app.services.seguridad import hashear_password
 db = SessionLocal()
 
 try:
+    nombre = input("Nombre del administrador: ").strip()
+    apellido = input("Apellido del administrador: ").strip()
     correo = input("Correo del administrador: ").strip().lower()
+
+    if not nombre or len(nombre) > 40:
+        print("Nombre inválido.")
+        raise SystemExit
+
+    if not apellido or len(apellido) > 40:
+        print("Apellido inválido.")
+        raise SystemExit
 
     if not correo or len(correo) > 60:
         print("Correo inválido.")
@@ -39,6 +49,8 @@ try:
         raise SystemExit
 
     usuario = Usuario(
+        nombre=nombre,
+        apellido=apellido,
         correo=correo,
         password_hash=hashear_password(contrasena),
         rol_id=rol.id

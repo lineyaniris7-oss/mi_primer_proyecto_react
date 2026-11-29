@@ -135,3 +135,50 @@ class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     usuario: UsuarioOut
+
+
+
+class SolicitarRecuperacionIn(BaseModel):
+    correo: str = Field(min_length=1, max_length=60)
+
+    @field_validator("correo", mode="before")
+    @classmethod
+    def normalizar_correo(cls, valor):
+        if isinstance(valor, str):
+            return valor.strip().lower()
+
+        return valor
+
+
+
+class RestablecerContrasenaIn(BaseModel):
+    token: str = Field(min_length=1)
+    nueva_contrasena: str = Field(min_length=10, max_length=64)
+
+    @field_validator("nueva_contrasena")
+    @classmethod
+    def validar_longitud_bcrypt(cls, valor):
+        if len(valor.encode("utf-8")) > 72:
+            raise ValueError("La contraseña es demasiado larga.")
+
+        return valor
+
+    @model_validator(mode="after")
+    def validar_seguridad(self):
+        c = self.nueva_contrasena
+
+        if not re.search(r"[A-ZÁÉÍÓÚÑ]", c):
+            raise ValueError("La contraseña necesita una mayúscula.")
+
+        if not re.search(r"[a-záéíóúñ]", c):
+            raise ValueError("La contraseña necesita una minúscula.")
+
+        if not re.search(r"\d", c):
+            raise ValueError("La contraseña necesita un número.")
+
+        if not re.search(r"[^A-Za-z0-9ÁÉÍÓÚáéíóúÑñ\s]", c):
+            raise ValueError(
+                "La contraseña necesita un carácter especial."
+            )
+
+        return self
