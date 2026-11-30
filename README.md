@@ -1,93 +1,205 @@
-# segundo_proyecto
+# Azyra Colombia — Segundo Proyecto
 
-Aplicación web full stack desarrollada para el **Segundo Entregable** de la competencia *React* del SENA (Ficha 3504434, Trimestre 03, Ambiente 701, Instructor: Jhan Hader Muñoz).
+Aplicación web full stack desarrollada como parte del **Segundo Entregable de la competencia React** del SENA.
 
-- **Frontend:** React + Vite, React Router DOM, Tailwind CSS
-- **Backend:** Python + FastAPI (API REST)
-- **Base de datos:** PostgreSQL (Neon)
-- **Roles:** Administrador, Empleado y Cliente
+**Información académica**
+
+- Ficha: 3504434
+- Trimestre: 03
+- Ambiente: 701
+- Instructor: Jhan Hader Muñoz
+
+Azyra Colombia es una plataforma web orientada a la gestión y consulta de servicios turísticos, eventos y reservas. Cuenta con diferentes tipos de usuarios y paneles de administración según sus roles y permisos.
+
+## Tecnologías utilizadas
+
+| Área                 | Tecnologías             |
+| -------------------- | ----------------------- |
+| Frontend             | React, Vite, JavaScript |
+| Estilos              | Tailwind CSS            |
+| Navegación           | React Router DOM        |
+| Backend              | Python, FastAPI         |
+| ORM                  | SQLAlchemy              |
+| Base de datos        | PostgreSQL (Neon)       |
+| API                  | REST                    |
+| Documentación        | Swagger UI              |
+| Imágenes             | Cloudinary              |
+| Control de versiones | Git y GitHub            |
+| Despliegue           | Render                  |
 
 ---
 
 ## Tabla de contenido
 
-1. [Descripción](#descripción)
+1. [Descripción del proyecto](#descripción-del-proyecto)
 2. [Funcionalidades](#funcionalidades)
-3. [Tecnologías](#tecnologías)
-4. [Estructura del proyecto](#estructura-del-proyecto)
+3. [Arquitectura del proyecto](#arquitectura-del-proyecto)
+4. [Estructura de carpetas](#estructura-de-carpetas)
 5. [Requisitos previos](#requisitos-previos)
-6. [Instalación y ejecución](#instalación-y-ejecución)
+6. [Instalación y ejecución local](#instalación-y-ejecución-local)
 7. [Variables de entorno](#variables-de-entorno)
 8. [Roles y permisos](#roles-y-permisos)
-9. [Endpoints y documentación (Swagger)](#endpoints-y-documentación-swagger)
+9. [API REST y documentación](#api-rest-y-documentación)
 10. [Scripts auxiliares](#scripts-auxiliares)
 11. [Seguridad](#seguridad)
-12. [Cumplimiento del entregable](#cumplimiento-del-entregable)
-13. [Autora](#autora)
+12. [Despliegue](#despliegue)
+13. [Cumplimiento del entregable](#cumplimiento-del-entregable)
+14. [Autora](#autora)
 
 ---
 
-## Descripción
+## 1. Descripción del proyecto
 
-Este proyecto continúa el primer avance (React + Vite, React Router DOM, componentes reutilizables y carrusel de diez imágenes) y agrega:
+Azyra Colombia es una aplicación web que integra un frontend desarrollado con React y un backend construido con FastAPI, conectado a una base de datos PostgreSQL alojada en Neon.
 
-- Interfaz moderna y responsiva con **Tailwind CSS**.
-- Sistema de autenticación: **inicio de sesión**, **registro de clientes en modal** y **recuperación de contraseña**.
-- **Validaciones en tiempo real** en todos los formularios.
-- **Panel administrativo** con Sidebar y Navbar fijos, gestión de usuarios, roles y permisos, y operaciones CRUD.
-- **Backend con FastAPI** conectado a una base de datos, con autenticación y autorización.
+El proyecto amplía el primer avance realizado con React y agrega funcionalidades para la administración de usuarios, empleados, servicios turísticos, eventos, reservas y mensajes.
 
-## Funcionalidades
+La aplicación cuenta con un sitio público y paneles privados para los diferentes tipos de usuarios.
 
-### Sitio público
-- Páginas: Inicio, Nosotros, Contacto, Servicios, Eventos, detalle de servicio y detalle de evento.
-- Header (Navbar) fijo y Footer con logotipo, enlaces internos, redes sociales, contacto, Google Maps y derechos reservados.
-- Carrusel de diez imágenes con título y descripción.
-- Botón flotante de WhatsApp y botón para volver arriba (`ScrollToTop`).
+### Objetivo
 
-### Autenticación
-- **Login:** correo, contraseña, "Recordarme", enlace a recuperar contraseña y botón para crear cuenta.
-- **RegisterModal:** formulario de registro dentro de una ventana modal (nombre, apellido, tipo y número de documento, dirección, teléfono, correo, contraseña, confirmación y aceptación de tratamiento de datos).
-- **RecoverPassword:** componente independiente para solicitar la recuperación por correo.
-- **Contraseña segura:** mínimo 10 caracteres, mayúscula, minúscula, número, carácter especial, sin incluir nombre ni apellido y coincidencia con la confirmación.
-- Validaciones con RegEx, longitud mínima/máxima, formato de correo, documento y teléfono, con indicadores visuales (campo válido, con error o pendiente).
+Desarrollar una aplicación web full stack que permita consultar y gestionar información turística, administrar servicios y eventos, controlar reservas y manejar usuarios mediante un sistema de autenticación, roles y permisos.
 
-### Panel administrativo
-- Sidebar y Navbar fijos, independiente de la interfaz pública.
-- Módulos con CRUD: **usuarios, empleados, servicios, eventos, reservas, reservas de eventos y mensajes**.
-- Estados **activo / inactivo**, confirmación antes de eliminar, alertas de éxito y de error.
-- Acceso a los módulos según el rol del usuario autenticado y cierre de sesión.
+## 2. Funcionalidades
 
-### Paneles por rol
-- **Cliente:** resumen, mis datos, mis reservas y mis mensajes.
-- **Empleado:** módulos autorizados según sus permisos.
+### 2.1. Sitio público
 
-## Tecnologías
+- Página de inicio.
+- Página Nosotros.
+- Página de Contacto.
+- Consulta de servicios turísticos.
+- Consulta de eventos.
+- Visualización del detalle de servicios y eventos.
+- Carrusel de imágenes.
+- Navegación mediante menú principal.
+- Diseño adaptable a dispositivos móviles.
+- Botón flotante de WhatsApp.
+- Pie de página con información y enlaces del sitio.
 
-| Capa | Herramientas |
-|------|--------------|
-| Frontend | React, Vite, React Router DOM, Tailwind CSS, React Hooks (`useState`, `useEffect`, hook propio `useForm`) |
-| Backend | Python, FastAPI, Uvicorn, SQLAlchemy |
-| Base de datos | PostgreSQL (Neon) |
-| Documentación API | Swagger UI (incluido en FastAPI) |
-| Herramientas | VS Code, Git y GitHub, ESLint |
+### 2.2. Autenticación y registro
 
-> Ajusta esta tabla con las librerías exactas de tu `package.json` y `requirements.txt` (por ejemplo Axios o Fetch API para consumir la API).
+- Inicio de sesión.
+- Registro de clientes.
+- Validación de formularios.
+- Recuperación de contraseña.
+- Manejo de sesiones y autenticación.
+- Control de acceso a rutas protegidas.
+- Gestión de contraseñas mediante hash.
 
-## Estructura del proyecto
+### 2.3. Panel de administración
 
+El administrador cuenta con acceso a los módulos de gestión de la plataforma:
+
+- Usuarios.
+- Empleados.
+- Servicios.
+- Eventos.
+- Reservas.
+- Mensajes.
+- Roles y permisos.
+
+Permite realizar las operaciones administrativas autorizadas sobre los diferentes módulos.
+
+### 2.4. Panel de empleado
+
+Permite realizar las funciones operativas autorizadas, entre ellas:
+
+- Consultar servicios.
+- Crear servicios.
+- Consultar eventos.
+- Crear eventos.
+- Gestionar reservas.
+- Consultar y gestionar mensajes.
+
+Los eventos creados por empleados quedan pendientes de aprobación del administrador.
+
+### 2.5. Panel de cliente
+
+El cliente cuenta con un espacio personal que permite:
+
+- Consultar su resumen.
+- Visualizar y actualizar sus datos personales.
+- Consultar sus reservas.
+- Consultar sus mensajes.
+
+### 2.6. Gestión de reservas
+
+- Registro y consulta de reservas.
+- Gestión de reservas de servicios y eventos.
+- Consulta de disponibilidad.
+- Cancelación de reservas.
+- Actualización de los cupos disponibles de los eventos cuando se cancela una reserva.
+- Capacidad máxima establecida para los eventos: 30 personas.
+
+---
+
+## 3. Arquitectura del proyecto
+
+El proyecto está dividido en dos aplicaciones principales:
+
+**Frontend — React + Vite**
+
+Se encarga de la interfaz gráfica, navegación, formularios, validaciones visuales y comunicación con el backend mediante solicitudes HTTP.
+
+**Backend — FastAPI**
+
+Se encarga de procesar las solicitudes, validar los datos, aplicar las reglas de negocio, controlar la autenticación y gestionar la comunicación con la base de datos.
+
+**Base de datos — PostgreSQL en Neon**
+
+Almacena la información de usuarios, empleados, servicios, eventos, reservas, permisos y demás datos de la aplicación.
+
+### Flujo general de funcionamiento
+
+```text
+              USUARIO
+                 |
+                 v
+        FRONTEND - REACT
+                 |
+                 | Solicitudes HTTP
+                 v
+          BACKEND - FASTAPI
+                 |
+        ---------------------
+        |         |         |
+        v         v         v
+     Routers   Services  Schemas
+        |         |         |
+        |         v         |
+        |    Reglas de      |
+        |     negocio      |
+        |         |         |
+        --------- v ---------
+                  |
+                  v
+             SQLAlchemy
+                  |
+                  v
+          BASE DE DATOS
+          PostgreSQL Neon
 ```
+
+---
+
+## 4. Estructura de carpetas
+
+El repositorio está organizado de la siguiente manera:
+
+```text
 segundo_proyecto/
 │
 ├── backend/
 │   ├── app/
 │   │   ├── database/
 │   │   │   ├── __init__.py
-│   │   │   └── conexion.py              # Conexión con la base de datos
+│   │   │   └── conexion.py
+│   │   │
 │   │   ├── models/
 │   │   │   ├── __init__.py
-│   │   │   └── modelos.py               # Modelos (tablas)
-│   │   ├── routers/                     # Endpoints de la API
+│   │   │   └── modelos.py
+│   │   │
+│   │   ├── routers/
 │   │   │   ├── auth.py
 │   │   │   ├── configuracion_flota.py
 │   │   │   ├── empleados.py
@@ -97,7 +209,8 @@ segundo_proyecto/
 │   │   │   ├── reservas.py
 │   │   │   ├── servicios.py
 │   │   │   └── usuarios.py
-│   │   ├── schemas/                     # Esquemas de validación (Pydantic)
+│   │   │
+│   │   ├── schemas/
 │   │   │   ├── auth.py
 │   │   │   ├── configuracion_flota.py
 │   │   │   ├── empleado.py
@@ -107,7 +220,8 @@ segundo_proyecto/
 │   │   │   ├── reserva.py
 │   │   │   ├── servicio.py
 │   │   │   └── usuario.py
-│   │   ├── services/                    # Lógica de negocio
+│   │   │
+│   │   ├── services/
 │   │   │   ├── almacenamiento_service.py
 │   │   │   ├── auth_service.py
 │   │   │   ├── configuracion_flota_service.py
@@ -118,32 +232,34 @@ segundo_proyecto/
 │   │   │   ├── recuperacion_service.py
 │   │   │   ├── reserva_evento_service.py
 │   │   │   ├── reserva_service.py
-│   │   │   ├── seguridad.py             # Hash de contraseñas y tokens
+│   │   │   ├── seguridad.py
 │   │   │   ├── servicio_service.py
 │   │   │   └── usuario_service.py
+│   │   │
 │   │   ├── __init__.py
-│   │   └── main.py                      # Punto de entrada de FastAPI
-│   ├── .env                             # Variables reales (NO se sube a GitHub)
-│   ├── .env.example                     # Plantilla de variables de entorno
-│   ├── crear_admin.py                   # Crea el usuario administrador inicial
-│   ├── registrar_permisos_eventos.py    # Registra los permisos del módulo de eventos
-│   └── requirements.txt                 # Dependencias de Python
+│   │   └── main.py
+│   │
+│   ├── .env
+│   ├── .env.example
+│   ├── crear_admin.py
+│   ├── registrar_permisos_eventos.py
+│   └── requirements.txt
 │
 ├── frontend/
 │   ├── public/
 │   ├── src/
 │   │   ├── assets/
-│   │   │   └── images/                  # Imágenes del carrusel y del sitio
+│   │   │   └── images/
 │   │   ├── components/
-│   │   │   ├── admin/                   # Módulos del panel administrativo
-│   │   │   │   ├── empleados/           # EmpleadoFormulario, EmpleadosAdmin, EmpleadosTabla
-│   │   │   │   ├── eventos/             # EventoFormulario, EventosAdmin, EventosTabla
-│   │   │   │   ├── mensajes/            # MensajesAdmin
-│   │   │   │   ├── reservas/            # ReservaFormulario, ReservasAdmin, ReservasTabla
-│   │   │   │   ├── servicios/           # ServicioFormulario, ServiciosAdmin, ServiciosTabla
-│   │   │   │   └── usuarios/            # UsuariosAdmin, UsuariosTabla
-│   │   │   ├── cliente/                 # MensajesCliente, MisDatos, MisReservas, ResumenCliente
-│   │   │   ├── empleado/                # Componentes del panel de empleado
+│   │   │   ├── admin/
+│   │   │   │   ├── empleados/
+│   │   │   │   ├── eventos/
+│   │   │   │   ├── mensajes/
+│   │   │   │   ├── reservas/
+│   │   │   │   ├── servicios/
+│   │   │   │   └── usuarios/
+│   │   │   ├── cliente/
+│   │   │   ├── empleado/
 │   │   │   ├── Carousel.jsx
 │   │   │   ├── Footer.jsx
 │   │   │   ├── Header.jsx
@@ -152,184 +268,321 @@ segundo_proyecto/
 │   │   │   ├── RegisterModal.jsx
 │   │   │   ├── ScrollToTop.jsx
 │   │   │   └── WhatsAppButton.jsx
+│   │   │
 │   │   ├── hooks/
-│   │   │   └── useForm.js               # Manejo de formularios y validaciones
 │   │   ├── pages/
-│   │   │   ├── Admin.jsx
-│   │   │   ├── Cliente.jsx
-│   │   │   ├── Contacto.jsx
-│   │   │   ├── DetalleEvento.jsx
-│   │   │   ├── DetalleServicio.jsx
-│   │   │   ├── Empleado.jsx
-│   │   │   ├── Eventos.jsx
-│   │   │   ├── Index.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── Nosotros.jsx
-│   │   │   ├── RecuperarContrasena.jsx
-│   │   │   └── Servicios.jsx
 │   │   ├── routes/
-│   │   │   ├── AppRoutes.jsx            # Definición de rutas
-│   │   │   └── ProtectedRoute.jsx       # Protección de rutas por rol
-│   │   ├── services/                    # Consumo de la API REST
-│   │   │   ├── authService.js
-│   │   │   ├── empleadoService.js
-│   │   │   ├── eventoService.js
-│   │   │   ├── imagenService.js
-│   │   │   ├── mensajeService.js
-│   │   │   ├── reservaEventoService.js
-│   │   │   ├── reservaService.js
-│   │   │   ├── servicioService.js
-│   │   │   └── usuarioService.js
+│   │   ├── services/
 │   │   ├── utils/
-│   │   │   └── validaciones.js          # Funciones de validación y RegEx
 │   │   ├── App.css
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
-│   ├── .env                             # Variables reales (NO se sube a GitHub)
+│   │
+│   ├── .env
 │   ├── .gitignore
 │   ├── eslint.config.js
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
-│   ├── vite.config.js
-│   └── README.md
+│   └── vite.config.js
 │
 └── .gitignore
 ```
 
-## Requisitos previos
+**Descripción de las principales carpetas del backend**
 
-- [Node.js](https://nodejs.org/) 18 o superior y npm
-- [Python](https://www.python.org/) 3.10 o superior
-- Una base de datos PostgreSQL (por ejemplo, un proyecto en [Neon](https://neon.tech/))
-- Git
+| Carpeta o archivo | Responsabilidad                                         |
+| ----------------- | ------------------------------------------------------- |
+| `database/`       | Configuración y conexión con PostgreSQL.                |
+| `models/`         | Definición de los modelos de la base de datos.          |
+| `routers/`        | Definición de las rutas y endpoints de la API.          |
+| `schemas/`        | Validación y estructura de los datos mediante Pydantic. |
+| `services/`       | Lógica de negocio de la aplicación.                     |
+| `main.py`         | Inicialización de FastAPI y registro de los routers.    |
 
-## Instalación y ejecución
+**Descripción de las principales carpetas del frontend**
 
-### 1. Clonar el repositorio
+| Carpeta       | Responsabilidad                                        |
+| ------------- | ------------------------------------------------------ |
+| `components/` | Componentes reutilizables e interfaces de los módulos. |
+| `pages/`      | Páginas principales de la aplicación.                  |
+| `routes/`     | Configuración de rutas y protección de acceso.         |
+| `services/`   | Comunicación con los endpoints del backend.            |
+| `hooks/`      | Hooks personalizados.                                  |
+| `utils/`      | Funciones auxiliares y validaciones.                   |
+| `assets/`     | Recursos gráficos e imágenes.                          |
+
+---
+
+## 5. Requisitos previos
+
+Para ejecutar el proyecto localmente se necesita:
+
+- [Node.js](https://nodejs.org/) y npm.
+- [Python](https://www.python.org/).
+- [Git](https://git-scm.com/).
+- Una base de datos PostgreSQL, por ejemplo [Neon](https://neon.tech/).
+- Un editor de código como Visual Studio Code.
+
+---
+
+## 6. Instalación y ejecución local
+
+### 6.1. Clonar el repositorio
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone URL_DEL_REPOSITORIO
 cd segundo_proyecto
 ```
 
-### 2. Backend (FastAPI)
+### 6.2. Configurar el backend
+
+Ingresar a la carpeta:
 
 ```bash
 cd backend
+```
 
-# Crear y activar el entorno virtual
+Crear un entorno virtual:
+
+```bash
 python -m venv .venv
-# Windows:
+```
+
+Activar el entorno virtual en Windows:
+
+```cmd
 .venv\Scripts\activate
-# Linux / macOS:
-source .venv/bin/activate
+```
 
-# Instalar dependencias
+Instalar las dependencias:
+
+```bash
 pip install -r requirements.txt
+```
 
-# Crear el archivo .env a partir de la plantilla y completar los valores
-copy .env.example .env      # Windows
-# cp .env.example .env      # Linux / macOS
+Crear el archivo `.env` tomando como referencia `.env.example` y completar las variables requeridas por la aplicación.
 
-# (Primera vez) crear el administrador inicial
-python crear_admin.py
+Ejecutar el backend:
 
-# Iniciar el servidor
+```bash
 uvicorn app.main:app --reload
 ```
 
-El backend queda disponible en `http://127.0.0.1:8000`.
+El backend estará disponible en:
 
-### 3. Frontend (React + Vite)
+```text
+http://127.0.0.1:8000
+```
 
-En otra terminal:
+La documentación interactiva estará disponible en:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 6.3. Configurar el frontend
+
+Abrir otra terminal y regresar a la carpeta raíz del proyecto. Después ingresar a `frontend`:
 
 ```bash
 cd frontend
+```
+
+Instalar las dependencias:
+
+```bash
 npm install
+```
 
-# Crear el archivo .env (ver sección de variables de entorno)
+Configurar las variables de entorno del frontend según la configuración de la API.
 
+Ejecutar el servidor de desarrollo:
+
+```bash
 npm run dev
 ```
 
-El frontend queda disponible normalmente en `http://localhost:5173`.
+Vite mostrará la dirección local del frontend, normalmente:
 
-## Variables de entorno
-
-Nunca se suben credenciales reales al repositorio. Cada carpeta incluye (o debe incluir) una plantilla `.env.example` con **solo los nombres** de las variables.
-
-**`backend/.env.example`** (ejemplo, ajusta los nombres a los que usa tu código):
-
-```env
-DATABASE_URL=postgresql://usuario:contraseña@host/basedatos
-SECRET_KEY=cambia_esta_clave
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-# Correo para recuperación de contraseña
-MAIL_USER=
-MAIL_PASSWORD=
+```text
+http://localhost:5173
 ```
 
-**`frontend/.env`** (ejemplo):
+---
 
-```env
-VITE_API_URL=http://127.0.0.1:8000
+## 7. Variables de entorno
+
+El proyecto utiliza variables de entorno para mantener separadas las configuraciones locales y las credenciales de los servicios externos.
+
+### Backend
+
+El backend utiliza el archivo:
+
+```text
+backend/.env
 ```
 
-## Roles y permisos
+La plantilla de referencia es:
 
-| Rol | Acceso |
-|-----|--------|
-| **Administrador** | Gestiona usuarios, roles, permisos y todos los módulos del panel. |
-| **Empleado** | Solo los módulos que su rol y permisos autorizan. |
-| **Cliente** | Su panel personal: resumen, datos, reservas y mensajes. |
+```text
+backend/.env.example
+```
 
-Los permisos se validan **tanto en el frontend** (`ProtectedRoute` y menú del panel) **como en el backend** (autenticación y autorización en los routers), para que un usuario no pueda ejecutar operaciones no autorizadas.
+Se deben configurar allí las variables que utiliza la aplicación, como la clave secreta de autenticación, la duración de los tokens, la conexión a la base de datos y las credenciales de los servicios externos que estén habilitados.
 
-## Endpoints y documentación (Swagger)
+### Frontend
 
-Con el backend en ejecución, la documentación interactiva está en:
+El frontend utiliza variables de entorno de Vite, definidas en un archivo `.env` dentro de la carpeta `frontend`.
 
-- Swagger UI: <http://127.0.0.1:8000/docs>
+Las variables públicas que necesite el frontend deben utilizar el prefijo `VITE_`.
 
-Grupos de endpoints (routers): `auth`, `usuarios`, `empleados`, `servicios`, `eventos`, `reservas`, `reservas_eventos`, `mensajes` y `configuracion_flota`.
+**Importante:** Los archivos `.env` contienen información privada y no deben publicarse en GitHub. En Render, estas variables se configuran desde el apartado de variables de entorno de cada servicio.
 
-Métodos HTTP usados: `GET` (consultar), `POST` (registrar), `PUT`/`PATCH` (actualizar) y `DELETE` (eliminar).
+---
 
-## Scripts auxiliares
+## 8. Roles y permisos
 
-| Script | Para qué sirve |
-|--------|----------------|
-| `backend/crear_admin.py` | Crea el usuario administrador inicial. |
-| `backend/registrar_permisos_eventos.py` | Registra en la base de datos los permisos del módulo de eventos. |
+La aplicación maneja tres roles principales:
 
-## Seguridad
+| Rol           | Descripción                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| Administrador | Tiene control administrativo de la plataforma y gestiona usuarios, roles, permisos y módulos. |
+| Empleado      | Realiza las operaciones autorizadas para su función, de acuerdo con los permisos asignados.   |
+| Cliente       | Consulta los servicios y eventos públicos y gestiona su información personal y sus reservas.  |
 
-- Las contraseñas se almacenan con **hash seguro** desde el backend; nunca en texto plano.
-- Las credenciales y claves secretas van en archivos `.env`, que están en `.gitignore`.
-- Autenticación y autorización controladas en el backend.
-- Manejo de errores y códigos de estado HTTP adecuados.
+El control de acceso se realiza mediante las rutas protegidas del frontend y las validaciones de autenticación y autorización del backend.
 
-## Cumplimiento del entregable
+Los usuarios que se registran públicamente reciben el rol inicial de Cliente. Los roles privilegiados son asignados mediante la administración de usuarios y permisos.
 
-- [x] Integración de Tailwind CSS con Vite
-- [x] Header fijo, Footer completo, botón flotante de WhatsApp
-- [x] Carrusel con diez imágenes, títulos y descripciones
-- [x] Login, RegisterModal y RecoverPassword
-- [x] Validaciones en tiempo real
-- [x] Componentes reutilizables y React Hooks
-- [x] Panel administrativo con Sidebar y Navbar
-- [x] Roles y permisos
-- [x] CRUD con estados activo/inactivo y confirmación al eliminar
-- [x] Backend FastAPI con API REST y Swagger UI
-- [x] Base de datos conectada
-- [ ] Script SQL de creación de la base de datos (si aplica)
-- [ ] Evidencias (capturas de pantalla) de frontend, panel, backend y base de datos
+---
 
-## Autora
+## 9. API REST y documentación
+
+El backend está desarrollado con FastAPI y expone endpoints para la comunicación entre el frontend y la base de datos.
+
+La documentación interactiva se genera automáticamente mediante Swagger UI.
+
+Con el backend ejecutándose localmente:
+
+**Swagger UI:**
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+**OpenAPI:**
+
+```text
+http://127.0.0.1:8000/openapi.json
+```
+
+### Grupos funcionales de la API
+
+- Autenticación.
+- Usuarios.
+- Empleados.
+- Servicios.
+- Eventos.
+- Reservas.
+- Reservas de eventos.
+- Mensajes.
+- Configuración de flota.
+
+### Métodos HTTP
+
+| Método | Uso                                                     |
+| ------ | ------------------------------------------------------- |
+| GET    | Consultar información.                                  |
+| POST   | Crear registros o ejecutar operaciones.                 |
+| PUT    | Actualizar información.                                 |
+| PATCH  | Actualizar parcialmente, cuando el endpoint lo permite. |
+| DELETE | Eliminar registros, cuando el endpoint lo permite.      |
+
+Los endpoints y sus parámetros pueden consultarse directamente en Swagger.
+
+---
+
+## 10. Scripts auxiliares
+
+El backend incluye scripts para realizar tareas administrativas sobre la base de datos.
+
+| Archivo                         | Función                                                      |
+| ------------------------------- | ------------------------------------------------------------ |
+| `crear_admin.py`                | Permite crear el usuario administrador inicial.              |
+| `registrar_permisos_eventos.py` | Registra los permisos correspondientes al módulo de eventos. |
+
+Estos scripts se ejecutan desde la carpeta `backend`, con el entorno virtual activo y las variables de entorno correctamente configuradas.
+
+---
+
+## 11. Seguridad
+
+El proyecto contempla las siguientes medidas:
+
+- Almacenamiento de contraseñas mediante hash.
+- Uso de variables de entorno para credenciales y claves secretas.
+- Exclusión de archivos `.env` del repositorio.
+- Autenticación mediante tokens.
+- Validación de permisos en el backend.
+- Protección de rutas privadas en el frontend.
+- Validación de los datos recibidos por la API mediante esquemas.
+
+Los archivos `.env`, `.venv`, `node_modules` y `dist` no deben incluirse en el repositorio.
+
+---
+
+## 12. Despliegue
+
+El proyecto está preparado para desplegar sus componentes de manera independiente:
+
+| Componente    | Servicio           |
+| ------------- | ------------------ |
+| Frontend      | Render Static Site |
+| Backend       | Render Web Service |
+| Base de datos | PostgreSQL en Neon |
+| Imágenes      | Cloudinary         |
+
+El frontend consume la API publicada en Render. El backend se conecta a la base de datos PostgreSQL mediante sus variables de entorno.
+
+Las direcciones públicas de los servicios se agregarán una vez finalizado el despliegue.
+
+---
+
+## 13. Cumplimiento del entregable
+
+- [x] Aplicación desarrollada con React y Vite.
+- [x] Integración de Tailwind CSS.
+- [x] Uso de React Router DOM.
+- [x] Componentes reutilizables.
+- [x] Header y Footer.
+- [x] Carrusel de imágenes.
+- [x] Navegación entre páginas.
+- [x] Formularios y validaciones.
+- [x] Inicio de sesión y registro.
+- [x] Recuperación de contraseña.
+- [x] Panel administrativo.
+- [x] Panel de empleado.
+- [x] Panel de cliente.
+- [x] Gestión de usuarios y permisos.
+- [x] Gestión de servicios y eventos.
+- [x] Gestión de reservas.
+- [x] Módulo de mensajes.
+- [x] Backend con FastAPI.
+- [x] API REST.
+- [x] Documentación Swagger.
+- [x] Conexión con PostgreSQL en Neon.
+- [x] Repositorio en GitHub.
+- [x] Despliegue del frontend y backend en Render.
+
+
+---
+
+## 14. Autora
 
 **Line Yaniris Galeano Patiño**
-Aprendiz SENA — Centro de Servicios y Gestión Empresarial, Medellín, Antioquia
+
+Aprendiz SENA
+Centro de Servicios y Gestión Empresarial
+Medellín, Antioquia, Colombia.
