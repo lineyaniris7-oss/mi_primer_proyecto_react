@@ -8,54 +8,62 @@ function UsuariosTabla({
 }) {
   if (usuarios.length === 0) {
     return (
-      <p className="text-center text-gray-500 py-8">
-        No hay usuarios que coincidan con la búsqueda.
-      </p>
+      <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DCE9DF]">
+          <span className="text-xl">👥</span>
+        </div>
+
+        <p className="text-sm font-semibold text-emerald-950">
+          No hay usuarios que coincidan con la búsqueda.
+        </p>
+      </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm text-left">
-        <thead className="bg-emerald-50 text-emerald-900">
+    <div className="w-full">
+      <table className="w-full table-fixed text-left text-xs">
+        <thead className="bg-emerald-950 text-white">
           <tr>
-            <th className="p-3">ID</th>
-            <th className="p-3">Nombre</th>
-            <th className="p-3">Correo</th>
-            <th className="p-3">Rol</th>
-            <th className="p-3">Estado</th>
-            <th className="p-3">Acciones</th>
+            <th className="w-[7%] px-2 py-3 font-semibold">ID</th>
+            <th className="w-[17%] px-2 py-3 font-semibold">Nombre</th>
+            <th className="w-[22%] px-2 py-3 font-semibold">Correo</th>
+            <th className="w-[17%] px-2 py-3 font-semibold">Rol</th>
+            <th className="w-[12%] px-2 py-3 font-semibold">Estado</th>
+            <th className="w-[25%] px-2 py-3 font-semibold">Acciones</th>
           </tr>
         </thead>
 
-        <tbody>
+        <tbody className="divide-y divide-emerald-100">
           {usuarios.map((usuario) => {
             const procesando = actualizando === usuario.id;
 
             return (
               <tr
                 key={usuario.id}
-                className="border-b border-gray-200 hover:bg-gray-50"
+                className="bg-white transition-colors hover:bg-[#DCE9DF]/40"
               >
-                <td className="p-3">{usuario.id}</td>
+                <td className="break-words px-2 py-3 font-semibold text-emerald-800">
+                  #{usuario.id}
+                </td>
 
-                <td className="p-3">
+                <td className="break-words px-2 py-3 font-medium text-emerald-950">
                   {usuario.nombre || "No registrado"}
                 </td>
 
-                <td className="p-3">
+                <td className="break-all px-2 py-3 text-gray-600">
                   {usuario.correo}
                 </td>
 
-                {/* Cambiar rol */}
-                <td className="p-3">
+                <td className="px-2 py-3">
                   <select
                     value={usuario.rol}
                     onChange={(e) =>
                       onCambiarRol(usuario, e.target.value)
                     }
                     disabled={procesando}
-                    className="border border-gray-300 rounded-lg px-2 py-2 bg-white outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
+                    aria-label={`Cambiar rol de ${usuario.correo}`}
+                    className="w-full min-w-0 rounded-lg border border-emerald-100 bg-white px-1 py-1.5 text-[11px] font-medium text-emerald-900 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="Cliente">Cliente</option>
                     <option value="Empleado">Empleado</option>
@@ -63,30 +71,35 @@ function UsuariosTabla({
                   </select>
                 </td>
 
-                {/* Estado de la cuenta */}
-                <td className="p-3">
+                <td className="px-2 py-3">
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold ${
                       usuario.activo
-                        ? "bg-green-100 text-green-700"
+                        ? "bg-emerald-100 text-emerald-800"
                         : "bg-red-100 text-red-700"
                     }`}
                   >
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                        usuario.activo
+                          ? "bg-emerald-600"
+                          : "bg-red-500"
+                      }`}
+                    />
                     {usuario.activo ? "Activo" : "Inactivo"}
                   </span>
                 </td>
 
-                {/* Acciones */}
-                <td className="p-3">
-                  <div className="flex flex-col sm:flex-row gap-2">
+                <td className="px-2 py-3">
+                  <div className="flex flex-wrap gap-1">
                     <button
                       type="button"
                       onClick={() => onCambiarEstado(usuario)}
                       disabled={procesando}
-                      className={`px-3 py-2 rounded-lg text-white text-xs font-semibold disabled:opacity-50 ${
+                      className={`rounded-lg px-2 py-1.5 text-[10px] font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         usuario.activo
-                          ? "bg-red-600 hover:bg-red-700"
-                          : "bg-emerald-600 hover:bg-emerald-700"
+                          ? "bg-amber-600 hover:bg-amber-700"
+                          : "bg-emerald-800 hover:bg-emerald-950"
                       }`}
                     >
                       {procesando
@@ -100,7 +113,7 @@ function UsuariosTabla({
                       type="button"
                       onClick={() => onEliminar(usuario)}
                       disabled={procesando}
-                      className="px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-800 text-white text-xs font-semibold disabled:opacity-50"
+                      className="rounded-lg bg-red-600 px-2 py-1.5 text-[10px] font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Eliminar
                     </button>

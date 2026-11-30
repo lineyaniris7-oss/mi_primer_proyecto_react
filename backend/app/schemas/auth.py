@@ -124,11 +124,44 @@ class RegistroOut(BaseModel):
     mensaje: str
 
 
+
 class UsuarioOut(BaseModel):
     id: int
     correo: str
     nombre: str
+    apellido: str | None = None
+    nombre_completo: str | None = None
     rol: str
+
+
+
+
+class ActualizarDatosIn(BaseModel):
+    nombre: str = Field(min_length=2, max_length=40)
+    apellido: str = Field(min_length=2, max_length=40)
+    correo: str = Field(
+        min_length=5,
+        max_length=60,
+        pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$"
+    )
+
+    @field_validator("nombre", "apellido")
+    @classmethod
+    def validar_nombres(cls, valor):
+        valor = valor.strip()
+
+        if not SOLO_LETRAS.fullmatch(valor):
+            raise ValueError("Solo se permiten letras.")
+
+        return valor
+
+    @field_validator("correo", mode="before")
+    @classmethod
+    def normalizar_correo(cls, valor):
+        if isinstance(valor, str):
+            return valor.strip().lower()
+
+        return valor
 
 
 class TokenOut(BaseModel):

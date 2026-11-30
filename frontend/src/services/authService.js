@@ -3,13 +3,9 @@ const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 // NORMALIZAR MENSAJES DE ERROR DEL BACKEND
 const obtenerMensajeError = (detalle, mensajePredeterminado) => {
-  if (!detalle) {
-    return mensajePredeterminado;
-  }
+  if (!detalle) return mensajePredeterminado;
 
-  if (typeof detalle === "string") {
-    return detalle;
-  }
+  if (typeof detalle === "string") return detalle;
 
   if (Array.isArray(detalle)) {
     return detalle
@@ -128,10 +124,64 @@ export const obtenerUsuarioActualAPI = async () => {
     );
   }
 
-  return leerRespuesta(
+  const datos = await leerRespuesta(
     respuesta,
     "No se pudieron obtener los datos del usuario."
   );
+
+  // UNIFICAR EL CAMPO DEL NOMBRE
+  return {
+    ...datos,
+    nombre: datos?.nombre_completo || datos?.nombre || "",
+  };
+};
+
+// ACTUALIZAR LOS DATOS DEL USUARIO
+export const actualizarDatosUsuarioAPI = async (datos) => {
+  const sesion = obtenerSesion();
+
+  if (!sesion?.access_token) {
+    throw new Error(
+      "Debes iniciar sesión para actualizar tus datos."
+    );
+  }
+
+  const respuesta = await fetch(`${API_URL}/auth/me`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Authorization: `Bearer ${sesion.access_token}`,
+    },
+    body: JSON.stringify(datos),
+  });
+
+  const usuarioActualizado = await leerRespuesta(
+    respuesta,
+    "No fue posible actualizar tus datos."
+  );
+
+  const nuevaSesion = {
+    ...sesion,
+    usuario: {
+      ...sesion.usuario,
+      id: usuarioActualizado.id,
+      correo: usuarioActualizado.correo,
+      nombre:
+        usuarioActualizado.nombre_completo ||
+        usuarioActualizado.nombre ||
+        "",
+      rol: usuarioActualizado.rol,
+    },
+  };
+
+  if (localStorage.getItem("sesion")) {
+    localStorage.setItem("sesion", JSON.stringify(nuevaSesion));
+  } else {
+    sessionStorage.setItem("sesion", JSON.stringify(nuevaSesion));
+  }
+
+  return usuarioActualizado;
 };
 
 // SOLICITAR RECUPERACIÓN DE CONTRASEÑA

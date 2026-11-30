@@ -6,72 +6,114 @@ function EmpleadosTabla({
 }) {
   if (cargando) {
     return (
-      <p className="py-8 text-center text-gray-500">
-        Cargando empleados...
-      </p>
+      <div className="rounded-2xl border border-emerald-100 bg-white p-10 text-center">
+        <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-800" />
+        <p className="text-sm font-medium text-emerald-800">
+          Cargando empleados...
+        </p>
+      </div>
     );
   }
 
   if (!empleados.length) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-8 text-center">
-        <p className="text-gray-500">
-          No hay empleados registrados.
+      <div className="rounded-2xl border border-emerald-100 bg-white p-10 text-center">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#DCE9DF] text-emerald-800">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-7 w-7"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={1.7}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M14 3.13a4 4 0 010 7.75M14 11H8a4 4 0 100-8h6a4 4 0 010 8z"
+            />
+          </svg>
+        </div>
+
+        <h3 className="font-bold text-emerald-950">
+          No hay empleados registrados
+        </h3>
+
+        <p className="mt-2 text-sm text-gray-500">
+          Cuando registres empleados, aparecerán aquí.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-gray-100 text-gray-700">
-          <tr>
-            <th className="px-5 py-4">ID</th>
-            <th className="px-5 py-4">Correo electrónico</th>
-            <th className="px-5 py-4">Estado</th>
-            <th className="px-5 py-4">Acciones</th>
-          </tr>
-        </thead>
-
-        <tbody className="divide-y divide-gray-200">
-          {empleados.map((empleado) => (
-            <tr key={empleado.id}>
-              <td className="px-5 py-4">
-                {empleado.id}
-              </td>
-
-              <td className="px-5 py-4">
-                {empleado.correo}
-              </td>
-
-              <td className="px-5 py-4">
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    empleado.activo
-                      ? "bg-green-100 text-green-700"
-                      : "bg-red-100 text-red-700"
-                  }`}
-                >
-                  {empleado.activo ? "Activo" : "Inactivo"}
-                </span>
-              </td>
-
-              <td className="px-5 py-4">
-                {empleado.activo && (
-                  <button
-                    type="button"
-                    onClick={() => onDesactivar(empleado.id)}
-                    className="rounded-lg bg-red-100 px-3 py-2 font-medium text-red-700 transition hover:bg-red-200"
-                  >
-                    Desactivar
-                  </button>
-                )}
-              </td>
+    <div className="overflow-hidden rounded-2xl border border-emerald-100 bg-white">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[650px] text-left text-sm">
+          <thead className="bg-emerald-950 text-xs font-semibold uppercase tracking-wider text-emerald-50">
+            <tr>
+              <th className="px-6 py-4">ID</th>
+              <th className="px-6 py-4">Correo electrónico</th>
+              <th className="px-6 py-4">Estado</th>
+              <th className="px-6 py-4 text-center">Acciones</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody className="divide-y divide-emerald-50">
+            {empleados.map((empleado) => (
+              <tr
+                key={empleado.id}
+                className="transition-colors hover:bg-emerald-50/50"
+              >
+                <td className="px-6 py-5 font-medium text-gray-500">
+                  #{empleado.id}
+                </td>
+
+                <td className="px-6 py-5 font-medium text-emerald-950">
+                  {empleado.correo}
+                </td>
+
+                <td className="px-6 py-5">
+                  <span
+                    className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
+                      empleado.activo
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-red-50 text-red-700"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        empleado.activo
+                          ? "bg-emerald-600"
+                          : "bg-red-500"
+                      }`}
+                    />
+                    {empleado.activo ? "Activo" : "Inactivo"}
+                  </span>
+                </td>
+
+                <td className="px-6 py-5 text-center">
+                  {empleado.activo && (
+                    <button
+                      type="button"
+                      onClick={() => onDesactivar(empleado.id)}
+                      className="rounded-xl border border-red-100 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+                    >
+                      Desactivar
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="border-t border-emerald-100 bg-emerald-50/40 px-6 py-3">
+        <p className="text-xs text-gray-500">
+          Desliza horizontalmente para consultar todas las columnas.
+        </p>
+      </div>
     </div>
   );
 }

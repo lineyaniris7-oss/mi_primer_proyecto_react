@@ -93,6 +93,18 @@ class Usuario(Base):
         uselist=False,
     )
 
+    mensajes_enviados = relationship(
+        "MensajeContacto",
+        back_populates="usuario",
+        foreign_keys="MensajeContacto.usuario_id",
+    )
+
+    respuestas_enviadas = relationship(
+        "RespuestaMensaje",
+        back_populates="autor",
+        foreign_keys="RespuestaMensaje.autor_id",
+    )
+
 
 # TABLA: clientes
 class Cliente(Base):
@@ -170,7 +182,13 @@ class Evento(Base):
     no_incluye = Column(Text)
     recomendaciones = Column(Text)
 
-    capacidad = Column(Integer, nullable=False, default=30, server_default="30")
+    capacidad = Column(
+        Integer,
+        nullable=False,
+        default=30,
+        server_default="30",
+    )
+
     activo = Column(Boolean, nullable=False, default=True)
 
     reservas = relationship(
@@ -345,3 +363,89 @@ class TokenRecuperacion(Base):
     )
 
     usuario = relationship("Usuario")
+
+
+# TABLA: mensajes_contacto
+class MensajeContacto(Base):
+    __tablename__ = "mensajes_contacto"
+
+    id = Column(Integer, primary_key=True)
+
+    usuario_id = Column(
+        Integer,
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    asunto = Column(String(100), nullable=False)
+    contenido = Column(Text, nullable=False)
+
+    estado = Column(
+        String(12),
+        nullable=False,
+        default="pendiente",
+        server_default="pendiente",
+    )
+
+    creado_en = Column(
+        DateTime,
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    usuario = relationship(
+        "Usuario",
+        back_populates="mensajes_enviados",
+        foreign_keys=[usuario_id],
+    )
+
+    respuestas = relationship(
+        "RespuestaMensaje",
+        back_populates="mensaje",
+        cascade="all, delete-orphan",
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "estado IN ('pendiente', 'respondido')",
+            name="check_estado_mensaje",
+        ),
+    )
+
+
+# TABLA: respuestas_mensajes
+class RespuestaMensaje(Base):
+    __tablename__ = "respuestas_mensajes"
+
+    id = Column(Integer, primary_key=True)
+
+    mensaje_id = Column(
+        Integer,
+        ForeignKey("mensajes_contacto.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    autor_id = Column(
+        Integer,
+        ForeignKey("usuarios.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    contenido = Column(Text, nullable=False)
+
+    creado_en = Column(
+        DateTime,
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    mensaje = relationship(
+        "MensajeContacto",
+        back_populates="respuestas",
+    )
+
+    autor = relationship(
+        "Usuario",
+        back_populates="respuestas_enviadas",
+        foreign_keys=[autor_id],
+    )

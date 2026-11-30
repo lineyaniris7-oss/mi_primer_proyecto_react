@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import {
@@ -20,72 +21,72 @@ const images = [
   {
     id: 1,
     image: imagen1,
-    title: "Paisajes de girasoles",
+    title: "La magia de los paisajes colombianos",
     description:
-      "Un campo de girasoles bajo un cielo azul, representando la belleza de la naturaleza y la energía positiva.",
+      "Descubre escenarios llenos de color y vida que reflejan la riqueza natural de Colombia.",
   },
   {
     id: 2,
     image: imagen2,
-    title: "Paisajes de margaritas",
+    title: "Colombia, tierra de flores",
     description:
-      "Un paisaje de margaritas bajo un cielo azul, representando la pureza.",
+      "Déjate sorprender por la belleza de nuestra flora y la diversidad de nuestros paisajes.",
   },
   {
     id: 3,
     image: imagen3,
-    title: "Paisaje de cascada y una cueva",
+    title: "Aventura entre cascadas",
     description:
-      "Una cascada que fluye hacia una cueva, simbolizando la fuerza y la serenidad de la naturaleza.",
+      "Explora rincones naturales donde el agua y la vegetación crean escenarios extraordinarios.",
   },
   {
     id: 4,
     image: imagen4,
-    title: "Paisaje de playa y palmeras",
+    title: "El encanto del Caribe colombiano",
     description:
-      "Un paisaje de playa con palmeras, representando la tranquilidad y el descanso.",
+      "Disfruta de playas, palmeras y paisajes tropicales que invitan a vivir experiencias inolvidables.",
   },
   {
     id: 5,
     image: imagen5,
-    title: "Paisaje de las montañas y un lago",
+    title: "Montañas que inspiran",
     description:
-      "Un paisaje de montañas y un lago, representando la majestuosidad y la serenidad de la naturaleza.",
+      "Admira la grandeza de las montañas y la tranquilidad de los paisajes que ofrece nuestro país.",
   },
   {
     id: 6,
     image: imagen6,
-    title: "Paisaje de un campo de flores y un río",
+    title: "Naturaleza en cada rincón",
     description:
-      "Un paisaje de un campo de flores y un río, representando la vitalidad y la serenidad de la naturaleza.",
+      "Descubre la armonía de los ríos, las flores y los escenarios naturales colombianos.",
   },
   {
     id: 7,
     image: imagen7,
-    title: "Paisaje de un bosque con un río",
+    title: "La riqueza de nuestros bosques",
     description:
-      "Un paisaje de un bosque con un río, representando la vitalidad y la serenidad de la naturaleza.",
+      "Conecta con la naturaleza y conoce la biodiversidad que hace único a nuestro territorio.",
   },
   {
     id: 8,
     image: imagen8,
-    title: "Paisaje de un bosque con un sendero",
+    title: "Caminos por descubrir",
     description:
-      "Un paisaje de un bosque con un sendero, representando el camino hacia la serenidad y la naturaleza.",
+      "Recorre senderos rodeados de naturaleza y encuentra nuevos lugares para explorar.",
   },
   {
     id: 9,
     image: imagen9,
-    title: "Paisaje con bosque, sendero y montañas",
+    title: "Entre montañas y aventuras",
     description:
-      "Un paisaje que representa la conexión entre la naturaleza y el camino hacia la serenidad.",
+      "Vive la emoción de descubrir paisajes que convierten cada recorrido en una experiencia especial.",
   },
   {
     id: 10,
     image: imagen10,
-    title: "Paisaje de flores, montañas y un río",
+    title: "Un país lleno de maravillas",
     description:
-      "Un paisaje que representa la vitalidad y la serenidad de la naturaleza.",
+      "Colombia te espera con paisajes extraordinarios, naturaleza y experiencias para recordar.",
   },
 ];
 
@@ -130,10 +131,10 @@ const Carousel = () => {
         />
 
         {/* INFORMACIÓN DE LA IMAGEN */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent flex flex-col justify-end p-4 sm:p-6 md:p-8">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-4 sm:p-6 md:p-8">
 
-          <span className="text-emerald-300 font-semibold text-[10px] sm:text-xs mb-1">
-            PAISAJE {currentIndex + 1} DE {images.length}
+          <span className="text-amber-300 font-semibold text-[10px] sm:text-xs mb-1 tracking-wider">
+            DESCUBRE COLOMBIA · {currentIndex + 1} DE {images.length}
           </span>
 
           <h3 className="text-white text-base sm:text-xl md:text-2xl font-bold mb-1">
@@ -150,7 +151,7 @@ const Carousel = () => {
         <button
           onClick={previousImage}
           aria-label="Imagen anterior"
-          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 text-white text-xl sm:text-2xl md:text-3xl p-2 hover:text-emerald-300 transition-all duration-300"
+          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 text-white text-xl sm:text-2xl md:text-3xl p-2 hover:text-amber-300 transition-all duration-300"
         >
           <FaChevronLeft />
         </button>
@@ -159,7 +160,7 @@ const Carousel = () => {
         <button
           onClick={nextImage}
           aria-label="Imagen siguiente"
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 text-white text-xl sm:text-2xl md:text-3xl p-2 hover:text-emerald-300 transition-all duration-300"
+          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 text-white text-xl sm:text-2xl md:text-3xl p-2 hover:text-amber-300 transition-all duration-300"
         >
           <FaChevronRight />
         </button>
@@ -176,7 +177,7 @@ const Carousel = () => {
             aria-current={currentIndex === index ? "true" : undefined}
             className={`h-2.5 rounded-full transition-all duration-300 ${
               currentIndex === index
-                ? "w-9 bg-emerald-600"
+                ? "w-9 bg-amber-400"
                 : "w-2.5 bg-emerald-200 hover:bg-emerald-400"
             }`}
           />
@@ -184,7 +185,7 @@ const Carousel = () => {
       </div>
 
       <p className="text-center text-gray-500 text-xs sm:text-sm mt-4">
-        Utiliza las flechas para explorar nuestros paisajes.
+        Descubre la diversidad y la belleza de Colombia.
       </p>
 
     </section>

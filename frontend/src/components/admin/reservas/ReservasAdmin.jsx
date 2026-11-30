@@ -177,60 +177,97 @@ function ReservasAdmin() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">
-            Gestión de reservas
-          </h2>
 
-          <p className="mt-1 text-gray-500">
-            Consulta y administra las reservas de servicios y eventos.
-          </p>
+      {/* ENCABEZADO */}
+      <div className="relative overflow-hidden rounded-3xl bg-emerald-950 p-6 text-white shadow-lg sm:p-8">
+        <div className="absolute -right-10 -top-12 h-44 w-44 rounded-full border-[22px] border-amber-400/10" />
+        <div className="absolute -bottom-16 right-32 h-36 w-36 rounded-full bg-emerald-800/40" />
+
+        <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span className="mb-3 inline-block rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
+              Administración
+            </span>
+
+            <h2 className="text-2xl font-bold sm:text-3xl">
+              Gestión de reservas
+            </h2>
+
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-emerald-100">
+              Consulta y administra las reservas de servicios y eventos.
+            </p>
+
+            <div className="mt-4 h-1 w-16 rounded-full bg-amber-400" />
+          </div>
+
+          <button
+            type="button"
+            onClick={cargarReservas}
+            disabled={cargando}
+            className="shrink-0 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-emerald-950 shadow-sm transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {cargando ? "Actualizando..." : "↻ Actualizar lista"}
+          </button>
+        </div>
+      </div>
+
+      {/* CONTENIDO */}
+      <div className="rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6">
+
+        {/* MENSAJES */}
+        {error && (
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700">
+            {error}
+          </div>
+        )}
+
+        {mensaje && (
+          <div className="mb-4 rounded-xl border border-emerald-200 bg-[#DCE9DF] p-3 text-sm font-medium text-emerald-900">
+            {mensaje}
+          </div>
+        )}
+
+        {/* BUSCADOR */}
+        <div className="mb-5">
+          <label
+            htmlFor="buscar-reserva"
+            className="mb-2 block text-sm font-semibold text-emerald-950"
+          >
+            Buscar reservas
+          </label>
+
+          <input
+            id="buscar-reserva"
+            type="text"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder="Busca por nombre, correo, servicio, evento, estado, fecha..."
+            className="w-full rounded-xl border border-emerald-100 bg-white px-4 py-3 text-sm text-emerald-950 outline-none transition placeholder:text-gray-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+          />
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#DCE9DF] px-4 py-3">
+            <span className="text-xs font-medium text-emerald-900">
+              Reservas encontradas
+            </span>
+
+            <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-950">
+              {reservasFiltradas.length} de {reservas.length}
+            </span>
+          </div>
         </div>
 
-        <button
-          onClick={cargarReservas}
-          disabled={cargando}
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800 disabled:opacity-50"
-        >
-          {cargando ? "Actualizando..." : "Actualizar lista"}
-        </button>
+        {/* TABLA */}
+        <div className="overflow-hidden rounded-2xl border border-emerald-100">
+          <ReservasTabla
+            reservas={reservasFiltradas}
+            cargando={cargando}
+            onEditar={abrirEdicion}
+            onCancelar={cancelar}
+          />
+        </div>
       </div>
 
-      {error && (
-        <p className="rounded-lg bg-red-100 p-3 text-red-700">
-          {error}
-        </p>
-      )}
-
-      {mensaje && (
-        <p className="rounded-lg bg-green-100 p-3 text-green-700">
-          {mensaje}
-        </p>
-      )}
-
-      {/* Buscador de reservas */}
-      <div className="relative">
-        <input
-          type="text"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Busca por nombre, correo, servicio, evento, estado, fecha..."
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-700 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-        />
-
-        <p className="mt-2 text-sm text-gray-500">
-          Mostrando {reservasFiltradas.length} de {reservas.length} reservas.
-        </p>
-      </div>
-
-      <ReservasTabla
-        reservas={reservasFiltradas}
-        cargando={cargando}
-        onEditar={abrirEdicion}
-        onCancelar={cancelar}
-      />
-
+      {/* FORMULARIO DE EDICIÓN */}
       {reservaEditando && (
         <ReservaFormulario
           reserva={reservaEditando}

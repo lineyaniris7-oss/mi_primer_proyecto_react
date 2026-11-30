@@ -6,19 +6,6 @@ import { FaSearch } from "react-icons/fa";
 import { listarEventosPublicosAPI } from "../services/eventoService";
 import { consultarDisponibilidadEventoAPI } from "../services/reservaEventoService";
 
-const formatearFecha = (fecha) => {
-  if (!fecha) return "Fecha por confirmar";
-
-  return new Date(`${fecha}T00:00:00`).toLocaleDateString(
-    "es-CO",
-    {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }
-  );
-};
-
 const formatearPrecio = (precio) =>
   Number(precio).toLocaleString("es-CO", {
     style: "currency",
@@ -44,6 +31,7 @@ function Eventos() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
+  // Consultar disponibilidad de los eventos.
   const cargarDisponibilidades = useCallback(async (listaEventos) => {
     const resultados = await Promise.allSettled(
       listaEventos.map((evento) =>
@@ -67,6 +55,7 @@ function Eventos() {
     }));
   }, []);
 
+  // Cargar eventos públicos.
   const cargarEventos = useCallback(async () => {
     try {
       setCargando(true);
@@ -91,12 +80,12 @@ function Eventos() {
     }
   }, [cargarDisponibilidades]);
 
-  // Cargar eventos una sola vez al entrar.
+  // Cargar eventos al entrar.
   useEffect(() => {
     cargarEventos();
   }, [cargarEventos]);
 
-  // Actualizar únicamente los cupos cada 30 segundos.
+  // Actualizar disponibilidad cada 30 segundos.
   useEffect(() => {
     if (eventos.length === 0) return;
 
@@ -107,7 +96,7 @@ function Eventos() {
     return () => clearInterval(intervalo);
   }, [eventos, cargarDisponibilidades]);
 
-  // Buscar eventos por cualquier dato relevante disponible.
+  // Filtrar eventos.
   const eventosFiltrados = eventos.filter((evento) => {
     const termino = busqueda.trim().toLocaleLowerCase("es");
 
@@ -115,7 +104,6 @@ function Eventos() {
       .filter(([clave, valor]) => {
         if (valor === null || valor === undefined) return false;
 
-        // Excluir datos técnicos y campos que no aportan a la búsqueda.
         return ![
           "id",
           "imagenes",
@@ -138,176 +126,203 @@ function Eventos() {
   });
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-12">
-      <section className="mx-auto max-w-7xl">
-        <div className="mb-10 text-center">
-          <span className="font-semibold uppercase tracking-widest text-emerald-700">
-            Vive nuevas experiencias
-          </span>
+    <main className="w-full overflow-hidden bg-white">
 
-          <h1 className="mt-3 text-3xl font-extrabold text-gray-900 md:text-4xl">
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-emerald-950 px-6 py-20 text-center text-white md:py-24">
+        <div className="relative z-10 mx-auto max-w-4xl">
+          <p className="mb-4 text-sm font-bold uppercase tracking-[0.3em] text-amber-400">
+            Vive nuevas experiencias
+          </p>
+
+          <h1 className="mb-6 text-4xl font-extrabold tracking-tight md:text-6xl">
             Eventos turísticos
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-gray-600">
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-emerald-100 md:text-xl">
             Descubre eventos, celebraciones y experiencias
             turísticas en los diferentes destinos de Colombia.
           </p>
+
+          <p className="mt-8 text-lg font-semibold italic text-amber-400">
+            Un país. Mil maravillas. Infinitas historias.
+          </p>
         </div>
 
-        {cargando && (
-          <div className="py-16 text-center">
-            <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-700" />
+        <div className="absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-emerald-800/40 blur-2xl" />
 
-            <p className="mt-4 text-gray-600">
-              Cargando eventos...
-            </p>
-          </div>
-        )}
+        <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl" />
+      </section>
 
-        {!cargando && error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-center text-red-700">
-            {error}
+      {/* CONTENIDO */}
+      <section className="bg-[#F5F8F5] px-5 py-14 md:px-8 md:py-16">
+        <div className="mx-auto max-w-7xl">
 
-            <button
-              onClick={cargarEventos}
-              className="ml-3 font-semibold underline"
-            >
-              Reintentar
-            </button>
-          </div>
-        )}
+          {/* CARGANDO */}
+          {cargando && (
+            <div className="rounded-3xl bg-white p-16 text-center shadow-sm">
+              <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-700" />
 
-        {!cargando && !error && eventos.length === 0 && (
-          <div className="rounded-xl bg-white p-10 text-center shadow-sm">
-            <p className="text-lg font-semibold text-gray-700">
-              Actualmente no hay eventos disponibles.
-            </p>
-
-            <p className="mt-2 text-sm text-gray-500">
-              Vuelve pronto para descubrir nuevas experiencias.
-            </p>
-          </div>
-        )}
-
-        {!cargando && !error && eventos.length > 0 && (
-          <>
-            {/* Buscador */}
-            <div className="mx-auto mb-10 max-w-2xl">
-              <div className="relative">
-                <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-
-                <input
-                  type="search"
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="Busca cualquier evento, destino o experiencia..."
-                  className="w-full rounded-2xl border border-gray-200 bg-white py-4 pl-12 pr-5 text-gray-700 shadow-sm outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                />
-              </div>
-
-              <p className="mt-3 text-center text-sm text-gray-500">
-                {eventosFiltrados.length}{" "}
-                {eventosFiltrados.length === 1
-                  ? "evento encontrado"
-                  : "eventos encontrados"}
+              <p className="mt-5 font-medium text-emerald-900">
+                Cargando eventos...
               </p>
             </div>
+          )}
 
-            {eventosFiltrados.length === 0 ? (
-              <div className="rounded-xl bg-white p-10 text-center shadow-sm">
-                <p className="text-lg font-semibold text-gray-700">
-                  No encontramos eventos.
-                </p>
+          {/* ERROR */}
+          {!cargando && error && (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700 shadow-sm">
+              <p>{error}</p>
 
-                <p className="mt-2 text-sm text-gray-500">
-                  Intenta con otro destino, palabra o experiencia.
+              <button
+                type="button"
+                onClick={cargarEventos}
+                className="mt-4 rounded-xl bg-emerald-900 px-5 py-2.5 font-semibold text-white transition hover:bg-emerald-800"
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
+
+          {/* SIN EVENTOS */}
+          {!cargando && !error && eventos.length === 0 && (
+            <div className="rounded-3xl bg-white p-12 text-center shadow-sm">
+              <p className="text-xl font-bold text-emerald-950">
+                Actualmente no hay eventos disponibles.
+              </p>
+
+              <p className="mt-3 text-gray-600">
+                Vuelve pronto para descubrir nuevas experiencias.
+              </p>
+            </div>
+          )}
+
+          {!cargando && !error && eventos.length > 0 && (
+            <>
+              {/* BUSCADOR */}
+              <div className="mx-auto mb-12 max-w-2xl">
+                <div className="relative">
+                  <FaSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-emerald-700" />
+
+                  <input
+                    type="search"
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                    placeholder="Busca un evento, destino o experiencia..."
+                    className="w-full rounded-2xl border border-emerald-100 bg-white py-4 pl-12 pr-5 text-gray-700 shadow-sm outline-none transition placeholder:text-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                  />
+                </div>
+
+                <p className="mt-4 text-center text-sm font-medium text-emerald-800">
+                  {eventosFiltrados.length}{" "}
+                  {eventosFiltrados.length === 1
+                    ? "evento encontrado"
+                    : "eventos encontrados"}
                 </p>
               </div>
-            ) : (
-              <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-                {eventosFiltrados.map((evento) => {
-                  const disponibilidad = disponibilidades[evento.id];
 
-                  const agotado =
-                    disponibilidad?.agotado === true ||
-                    disponibilidad?.cupos_disponibles <= 0;
+              {/* TÍTULO */}
+              <div className="mb-10 text-center">
+                <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-amber-600">
+                  Descubre y participa
+                </p>
 
-                  const imagen = obtenerImagen(evento);
+                <h2 className="text-3xl font-extrabold tracking-tight text-emerald-950 md:text-4xl">
+                  Próximas experiencias
+                </h2>
 
-                  return (
-                    <article
-                      key={evento.id}
-                      className="overflow-hidden rounded-2xl bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-                    >
-                      {imagen ? (
-                        <img
-                          src={imagen}
-                          alt={evento.nombre}
-                          className="h-52 w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-52 items-center justify-center bg-emerald-100">
-                          <span className="text-5xl">🌄</span>
+                <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-600">
+                  Encuentra celebraciones y actividades para vivir
+                  momentos inolvidables en Colombia.
+                </p>
+              </div>
+
+              {/* RESULTADOS */}
+              {eventosFiltrados.length === 0 ? (
+                <div className="rounded-3xl bg-white p-12 text-center shadow-sm">
+                  <p className="text-xl font-bold text-emerald-950">
+                    No encontramos eventos.
+                  </p>
+
+                  <p className="mt-3 text-gray-600">
+                    Intenta con otro destino, palabra o experiencia.
+                  </p>
+                </div>
+              ) : (
+
+                /* TARJETAS CON IMAGEN PANORÁMICA */
+                <div className="grid grid-cols-1 justify-items-center gap-7 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+
+                  {eventosFiltrados.map((evento) => {
+                    const imagen = obtenerImagen(evento);
+
+                    return (
+                      <article
+                        key={evento.id}
+                        className="group flex w-full max-w-[440px] flex-col overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                      >
+
+                        {/* IMAGEN ANCHA Y PANORÁMICA */}
+                        <div className="relative aspect-[8/5] w-full overflow-hidden bg-[#DCE9DF]">
+                          {imagen ? (
+                            <img
+                              src={imagen}
+                              alt={evento.nombre}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                              <span className="text-5xl">🌄</span>
+                            </div>
+                          )}
                         </div>
-                      )}
 
-                      <div className="p-6">
-                        <span className="text-sm font-semibold text-emerald-700">
-                          {formatearFecha(evento.fecha)}
-                        </span>
+                        {/* TEXTO COMPACTO */}
+                        <div className="mx-auto flex w-full max-w-[390px] flex-col px-4 py-3">
 
-                        <h2 className="mt-2 text-xl font-bold text-gray-900">
-                          {evento.nombre}
-                        </h2>
+                          {/* NOMBRE COMPLETO */}
+                          <h2 className="break-words text-lg font-bold leading-snug text-emerald-950">
+                            {evento.nombre}
+                          </h2>
 
-                        <p className="mt-3 line-clamp-3 min-h-[72px] text-sm leading-relaxed text-gray-600">
-                          {evento.descripcion}
-                        </p>
+                          {/* PRECIO Y MARCA */}
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100 pt-2">
+                            <div>
+                              <p className="text-xs font-medium text-gray-500">
+                                Precio por persona
+                              </p>
 
-                        <div className="mt-5 border-t border-gray-100 pt-4">
-                          <p className="text-xs text-gray-500">
-                            Precio por persona
-                          </p>
+                              <p className="text-lg font-extrabold text-emerald-700">
+                                {formatearPrecio(evento.precio)}
+                              </p>
+                            </div>
 
-                          <p className="text-xl font-bold text-emerald-700">
-                            {formatearPrecio(evento.precio)}
-                          </p>
-
-                          <div className="mt-4">
-                            {!disponibilidad ? (
-                              <span className="text-sm text-gray-500">
-                                Consultando disponibilidad...
-                              </span>
-                            ) : agotado ? (
-                              <span className="inline-flex rounded-full bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">
-                                Cupos agotados
-                              </span>
-                            ) : (
-                              <span className="inline-flex rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800">
-                                {disponibilidad.cupos_disponibles} cupos disponibles
-                              </span>
-                            )}
+                            <span className="rounded-full bg-[#DCE9DF] px-3 py-1 text-xs font-semibold text-emerald-900">
+                              Azyra Colombia
+                            </span>
                           </div>
-                        </div>
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`/eventos/${evento.id}`)
-                          }
-                          className="mt-5 w-full rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white transition hover:bg-emerald-800"
-                        >
-                          Ver más información
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </>
-        )}
+                          {/* BOTÓN */}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(`/eventos/${evento.id}`)
+                            }
+                            className="mt-3 w-full rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700"
+                          >
+                            Más información
+                          </button>
+
+                        </div>
+                      </article>
+                    );
+                  })}
+
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </section>
     </main>
   );

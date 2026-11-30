@@ -18,7 +18,6 @@ import {
   restablecerContrasenaAPI,
 } from "../services/authService";
 
-
 const RecuperarContrasena = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
@@ -32,7 +31,6 @@ const RecuperarContrasena = () => {
 
   const [mensaje, setMensaje] = useState(null);
   const [cargando, setCargando] = useState(false);
-
 
   // SOLICITAR RECUPERACIÓN
   const manejarSolicitud = async (e) => {
@@ -82,7 +80,6 @@ const RecuperarContrasena = () => {
       setCargando(false);
     }
   };
-
 
   // RESTABLECER CONTRASEÑA
   const manejarRestablecimiento = async (e) => {
@@ -139,184 +136,193 @@ const RecuperarContrasena = () => {
     }
   };
 
-
   return (
-    <main className="min-h-[75vh] flex items-center justify-center bg-gradient-to-br from-emerald-50 to-white px-[1.25rem] py-[3rem]">
+    <main className="relative min-h-[75vh] flex items-center justify-center overflow-hidden bg-[#DCE9DF] px-5 py-14">
 
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-[2rem] sm:p-[2.5rem]">
+      {/* Decoración de fondo */}
+      <div className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-emerald-800/10 blur-3xl" />
+      <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
+
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-xl">
 
         {/* ENCABEZADO */}
-        <div className="text-center mb-[2rem]">
+        <div className="relative overflow-hidden bg-emerald-950 px-8 py-9 text-center">
 
-          <FaMountainSun className="text-5xl text-emerald-700 mx-auto mb-[0.75rem]" />
+          <div className="absolute -top-12 -right-10 h-36 w-36 rounded-full bg-white/5" />
+          <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-white/5" />
 
-          <h1 className="text-3xl font-bold text-emerald-900 !m-0">
-            {token
-              ? "Nueva contraseña"
-              : "Recuperar contraseña"}
-          </h1>
+          <div className="relative">
 
-          <p className="text-gray-500 !mt-[0.5rem] !mb-0">
-            {token
-              ? "Ingresa y confirma tu nueva contraseña."
-              : "Ingresa el correo asociado a tu cuenta y te ayudaremos a recuperar el acceso."}
-          </p>
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-400/40 bg-white/10">
+              <FaMountainSun className="text-3xl text-amber-400" />
+            </div>
 
-        </div>
-
-
-        {/* FORMULARIO DE SOLICITUD */}
-        {!token ? (
-
-          <form
-            onSubmit={manejarSolicitud}
-            className="flex flex-col gap-[1.25rem]"
-          >
-
-            <InputField
-              id="correo"
-              name="correo"
-              label="Correo electrónico"
-              icono={FaEnvelope}
-              type="email"
-              placeholder="ejemplo@correo.com"
-              maxLength={60}
-              value={correo}
-              onChange={(e) => setCorreo(e.target.value)}
-            />
-
-            <button
-              type="submit"
-              disabled={cargando}
-              className="w-full flex items-center justify-center gap-[0.5rem] bg-emerald-700 hover:bg-emerald-800 !text-white font-bold py-[0.75rem] rounded-xl transition disabled:opacity-60"
-            >
-              <FaEnvelope />
-
-              {cargando
-                ? "Enviando..."
+            <h1 className="!m-0 text-3xl font-bold text-white">
+              {token
+                ? "Nueva contraseña"
                 : "Recuperar contraseña"}
+            </h1>
 
-            </button>
+            <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-amber-400" />
 
-          </form>
-
-        ) : (
-
-          /* FORMULARIO DE NUEVA CONTRASEÑA */
-          <form
-            onSubmit={manejarRestablecimiento}
-            className="flex flex-col gap-[1.25rem]"
-          >
-
-            <InputField
-              id="nuevaContrasena"
-              name="nuevaContrasena"
-              label="Nueva contraseña"
-              icono={FaLock}
-              type={mostrarContrasena ? "text" : "password"}
-              placeholder="Ingresa tu nueva contraseña"
-              maxLength={64}
-              value={nuevaContrasena}
-              onChange={(e) =>
-                setNuevaContrasena(e.target.value)
-              }
-            >
-
-              <button
-                type="button"
-                onClick={() =>
-                  setMostrarContrasena(!mostrarContrasena)
-                }
-                className="text-gray-500 hover:text-emerald-700"
-                aria-label="Mostrar u ocultar contraseña"
-              >
-                {mostrarContrasena ? <FaEyeSlash /> : <FaEye />}
-              </button>
-
-            </InputField>
-
-
-            <InputField
-              id="confirmarContrasena"
-              name="confirmarContrasena"
-              label="Confirmar contraseña"
-              icono={FaLock}
-              type={mostrarConfirmacion ? "text" : "password"}
-              placeholder="Repite tu nueva contraseña"
-              maxLength={64}
-              value={confirmarContrasena}
-              onChange={(e) =>
-                setConfirmarContrasena(e.target.value)
-              }
-            >
-
-              <button
-                type="button"
-                onClick={() =>
-                  setMostrarConfirmacion(!mostrarConfirmacion)
-                }
-                className="text-gray-500 hover:text-emerald-700"
-                aria-label="Mostrar u ocultar confirmación"
-              >
-                {mostrarConfirmacion ? <FaEyeSlash /> : <FaEye />}
-              </button>
-
-            </InputField>
-
-
-            <p className="text-xs text-gray-500 !m-0">
-              Mínimo 10 caracteres, con mayúscula, minúscula,
-              número y carácter especial.
+            <p className="!mb-0 !mt-3 text-sm leading-relaxed text-emerald-100">
+              {token
+                ? "Ingresa y confirma tu nueva contraseña."
+                : "Ingresa el correo asociado a tu cuenta y te ayudaremos a recuperar el acceso."}
             </p>
 
-
-            <button
-              type="submit"
-              disabled={cargando}
-              className="w-full bg-emerald-700 hover:bg-emerald-800 !text-white font-bold py-[0.75rem] rounded-xl transition disabled:opacity-60"
-            >
-              {cargando
-                ? "Restableciendo..."
-                : "Cambiar contraseña"}
-            </button>
-
-          </form>
-
-        )}
-
-
-        {/* MENSAJES */}
-        {mensaje && (
-
-          <div
-            role="alert"
-            className={`mt-[1.25rem] p-[0.75rem] rounded-lg text-sm break-words ${
-              mensaje.tipo === "error"
-                ? "bg-red-100 text-red-700"
-                : "bg-emerald-50 text-emerald-800"
-            }`}
-          >
-            {mensaje.texto}
           </div>
-
-        )}
-
-
-        {/* VOLVER AL LOGIN */}
-        <div className="text-center mt-[1.75rem] border-t border-gray-100 pt-[1.5rem]">
-
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-[0.5rem] text-sm !text-emerald-700 font-semibold hover:!text-emerald-900 !no-underline"
-          >
-            <FaArrowLeft />
-            Volver al inicio de sesión
-          </Link>
-
         </div>
 
-      </div>
+        {/* CONTENIDO */}
+        <div className="p-7 sm:p-9">
 
+          {/* FORMULARIO DE SOLICITUD */}
+          {!token ? (
+
+            <form
+              onSubmit={manejarSolicitud}
+              className="flex flex-col gap-5"
+            >
+
+              <InputField
+                id="correo"
+                name="correo"
+                label="Correo electrónico"
+                icono={FaEnvelope}
+                type="email"
+                placeholder="ejemplo@correo.com"
+                maxLength={60}
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+              />
+
+              <button
+                type="submit"
+                disabled={cargando}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <FaEnvelope />
+
+                {cargando
+                  ? "Enviando..."
+                  : "Recuperar contraseña"}
+              </button>
+
+            </form>
+
+          ) : (
+
+            /* FORMULARIO DE NUEVA CONTRASEÑA */
+            <form
+              onSubmit={manejarRestablecimiento}
+              className="flex flex-col gap-5"
+            >
+
+              <InputField
+                id="nuevaContrasena"
+                name="nuevaContrasena"
+                label="Nueva contraseña"
+                icono={FaLock}
+                type={mostrarContrasena ? "text" : "password"}
+                placeholder="Ingresa tu nueva contraseña"
+                maxLength={64}
+                value={nuevaContrasena}
+                onChange={(e) =>
+                  setNuevaContrasena(e.target.value)
+                }
+              >
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMostrarContrasena(!mostrarContrasena)
+                  }
+                  className="text-gray-500 transition hover:text-emerald-800"
+                  aria-label="Mostrar u ocultar contraseña"
+                >
+                  {mostrarContrasena ? <FaEyeSlash /> : <FaEye />}
+                </button>
+
+              </InputField>
+
+              <InputField
+                id="confirmarContrasena"
+                name="confirmarContrasena"
+                label="Confirmar contraseña"
+                icono={FaLock}
+                type={mostrarConfirmacion ? "text" : "password"}
+                placeholder="Repite tu nueva contraseña"
+                maxLength={64}
+                value={confirmarContrasena}
+                onChange={(e) =>
+                  setConfirmarContrasena(e.target.value)
+                }
+              >
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMostrarConfirmacion(!mostrarConfirmacion)
+                  }
+                  className="text-gray-500 transition hover:text-emerald-800"
+                  aria-label="Mostrar u ocultar confirmación"
+                >
+                  {mostrarConfirmacion ? <FaEyeSlash /> : <FaEye />}
+                </button>
+
+              </InputField>
+
+              <p className="!m-0 text-xs leading-relaxed text-gray-500">
+                Mínimo 10 caracteres, con mayúscula, minúscula,
+                número y carácter especial.
+              </p>
+
+              <button
+                type="submit"
+                disabled={cargando}
+                className="w-full rounded-xl bg-emerald-800 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {cargando
+                  ? "Restableciendo..."
+                  : "Cambiar contraseña"}
+              </button>
+
+            </form>
+
+          )}
+
+          {/* MENSAJES */}
+          {mensaje && (
+
+            <div
+              role="alert"
+              className={`mt-5 rounded-xl border p-3 text-sm break-words ${
+                mensaje.tipo === "error"
+                  ? "border-red-200 bg-red-50 text-red-700"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-800"
+              }`}
+            >
+              {mensaje.texto}
+            </div>
+
+          )}
+
+          {/* VOLVER AL LOGIN */}
+          <div className="mt-7 border-t border-emerald-100 pt-6 text-center">
+
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 text-sm font-semibold !text-emerald-800 !no-underline transition hover:!text-amber-600"
+            >
+              <FaArrowLeft />
+              Volver al inicio de sesión
+            </Link>
+
+          </div>
+
+        </div>
+      </div>
     </main>
   );
 };

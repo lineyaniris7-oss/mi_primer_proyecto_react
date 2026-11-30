@@ -16,6 +16,92 @@ import {
 import ReservasTabla from "../admin/reservas/ReservasTabla";
 import ReservaFormulario from "../admin/reservas/ReservaFormulario";
 
+function Icono({ nombre, size = 22, className = "" }) {
+  const iconos = {
+    calendario: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+        <path d="M8 14h.01M12 14h.01M16 14h.01" />
+      </>
+    ),
+    buscar: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </>
+    ),
+    actualizar: (
+      <>
+        <path d="M20 7v5h-5" />
+        <path d="M4 17v-5h5" />
+        <path d="M5.6 9a7 7 0 0 1 11.9-2L20 12" />
+        <path d="M4 12l2.5 5a7 7 0 0 0 11.9-2" />
+      </>
+    ),
+    reserva: (
+      <>
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 9h18" />
+        <path d="m9 15 2 2 4-4" />
+      </>
+    ),
+    servicio: (
+      <>
+        <path d="M3 21h18M5 21V7l7-4 7 4v14" />
+        <path d="M9 21v-5h6v5M9 10h.01M15 10h.01" />
+      </>
+    ),
+    evento: (
+      <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+        <path d="M12 13v4M10 15h4" />
+      </>
+    ),
+    personas: (
+      <>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="10" cy="7" r="4" />
+        <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </>
+    ),
+    check: (
+      <>
+        <path d="m5 12 4 4L19 6" />
+      </>
+    ),
+    error: (
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4M12 16h.01" />
+      </>
+    ),
+    flecha: (
+      <>
+        <path d="M5 12h14M12 5l7 7-7 7" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {iconos[nombre]}
+    </svg>
+  );
+}
+
 function ReservasEmpleado() {
   const [reservas, setReservas] = useState([]);
   const [busqueda, setBusqueda] = useState("");
@@ -160,61 +246,214 @@ function ReservasEmpleado() {
     }
   };
 
-  return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">
-            Gestión de reservas
-          </h2>
+  const totalServicios = reservas.filter(
+    (reserva) => reserva.tipo === "servicio"
+  ).length;
 
-          <p className="mt-1 text-gray-500">
-            Consulta y gestiona las reservas de servicios y eventos.
+  const totalEventos = reservas.filter(
+    (reserva) => reserva.tipo === "evento"
+  ).length;
+
+  return (
+    <section className="space-y-7 pb-8">
+      {/* PORTADA */}
+      <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-7 text-white shadow-lg sm:p-9">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
+        <div className="pointer-events-none absolute -bottom-24 right-24 h-52 w-52 rounded-full bg-amber-400/10 blur-2xl" />
+
+        <div className="relative z-10 flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+              Gestión operativa
+            </span>
+
+            <h2 className="mt-5 text-3xl font-extrabold leading-tight sm:text-4xl">
+              Gestión de reservas
+              <span className="block text-amber-300">
+                organiza cada experiencia.
+              </span>
+            </h2>
+
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-emerald-50 sm:text-base">
+              Consulta y administra las reservas de servicios y eventos.
+              Mantén organizada la experiencia de los viajeros en Azyra.
+            </p>
+
+            <button
+              type="button"
+              onClick={cargarReservas}
+              disabled={cargando}
+              className="mt-6 inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Icono nombre="actualizar" size={18} />
+              {cargando ? "Actualizando..." : "Actualizar reservas"}
+            </button>
+          </div>
+
+          <div className="relative hidden h-36 w-36 shrink-0 items-center justify-center rounded-[32px] border border-amber-200/20 bg-white/10 text-amber-300 shadow-inner sm:flex">
+            <Icono nombre="reserva" size={76} />
+            <div className="absolute -bottom-3 -right-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-emerald-950 shadow-lg">
+              <Icono nombre="check" size={25} />
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs text-emerald-100">
+          <span className="font-semibold tracking-wide">
+            AZYRA COLOMBIA
+          </span>
+          <span>Organiza. Gestiona. Conecta.</span>
+        </div>
+      </div>
+
+      {/* INDICADORES */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-[22px] border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-500">Total de reservas</p>
+              <p className="mt-2 text-3xl font-extrabold text-gray-800">
+                {reservas.length}
+              </p>
+            </div>
+
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DCE9DF] text-emerald-800">
+              <Icono nombre="reserva" size={23} />
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-gray-400">
+            Reservas registradas en la plataforma
           </p>
         </div>
 
-        <button
-          onClick={cargarReservas}
-          disabled={cargando}
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800 disabled:opacity-50"
-        >
-          {cargando ? "Actualizando..." : "Actualizar lista"}
-        </button>
+        <div className="rounded-[22px] border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-500">Reservas de servicios</p>
+              <p className="mt-2 text-3xl font-extrabold text-gray-800">
+                {totalServicios}
+              </p>
+            </div>
+
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+              <Icono nombre="servicio" size={23} />
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-gray-400">
+            Experiencias y servicios turísticos
+          </p>
+        </div>
+
+        <div className="rounded-[22px] border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-500">Reservas de eventos</p>
+              <p className="mt-2 text-3xl font-extrabold text-gray-800">
+                {totalEventos}
+              </p>
+            </div>
+
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
+              <Icono nombre="evento" size={23} />
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-gray-400">
+            Eventos y actividades programadas
+          </p>
+        </div>
       </div>
 
-      {error && (
-        <p className="rounded-lg bg-red-100 p-3 text-red-700">
-          {error}
-        </p>
-      )}
+      {/* PANEL PRINCIPAL */}
+      <div className="rounded-[24px] border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-700">
+              Panel operativo
+            </span>
 
-      {mensaje && (
-        <p className="rounded-lg bg-green-100 p-3 text-green-700">
-          {mensaje}
-        </p>
-      )}
+            <h3 className="mt-1 text-xl font-bold text-gray-800">
+              Listado de reservas
+            </h3>
 
-      <div>
-        <input
-          type="text"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Busca por nombre, correo, servicio, evento, estado, fecha..."
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-700 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-        />
+            <p className="mt-1 text-sm text-gray-500">
+              Busca, consulta y gestiona las reservas registradas.
+            </p>
+          </div>
 
-        <p className="mt-2 text-sm text-gray-500">
-          Mostrando {reservasFiltradas.length} de {reservas.length} reservas.
-        </p>
+          <div className="rounded-xl bg-[#F8FAF8] px-4 py-2.5 text-sm text-gray-600">
+            Mostrando{" "}
+            <span className="font-bold text-emerald-800">
+              {reservasFiltradas.length}
+            </span>{" "}
+            de{" "}
+            <span className="font-bold text-gray-800">
+              {reservas.length}
+            </span>{" "}
+            reservas
+          </div>
+        </div>
+
+        {/* BUSCADOR */}
+        <div className="mt-6">
+          <label
+            htmlFor="buscar-reservas"
+            className="mb-2 block text-sm font-semibold text-gray-700"
+          >
+            Buscar reservas
+          </label>
+
+          <div className="relative">
+            <Icono
+              nombre="buscar"
+              size={20}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+
+            <input
+              id="buscar-reservas"
+              type="text"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Nombre, correo, servicio, evento, estado, fecha..."
+              className="w-full rounded-xl border border-gray-200 bg-[#FAFCFA] py-3 pl-12 pr-4 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+            />
+          </div>
+        </div>
+
+        {/* MENSAJES */}
+        {error && (
+          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">
+            <Icono nombre="error" size={21} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="font-semibold">No fue posible completar la operación</p>
+              <p className="mt-1 text-sm">{error}</p>
+            </div>
+          </div>
+        )}
+
+        {mensaje && (
+          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-green-800">
+            <Icono nombre="check" size={21} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="font-semibold">Operación completada</p>
+              <p className="mt-1 text-sm">{mensaje}</p>
+            </div>
+          </div>
+        )}
+
+        {/* TABLA */}
+        <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100">
+          <ReservasTabla
+            reservas={reservasFiltradas}
+            cargando={cargando}
+            onEditar={abrirEdicion}
+            onCancelar={cancelar}
+          />
+        </div>
       </div>
 
-      <ReservasTabla
-        reservas={reservasFiltradas}
-        cargando={cargando}
-        onEditar={abrirEdicion}
-        onCancelar={cancelar}
-      />
-
+      {/* FORMULARIO DE EDICIÓN */}
       {reservaEditando && (
         <ReservaFormulario
           reserva={reservaEditando}

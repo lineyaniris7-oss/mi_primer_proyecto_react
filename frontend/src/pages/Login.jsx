@@ -136,7 +136,6 @@ const Login = () => {
       try {
         const datosPendientes = JSON.parse(reservaGuardada);
 
-        // Adaptar el campo de cantidad de personas si es necesario.
         const {
           cantidad_personas,
           ...otrosDatos
@@ -150,7 +149,6 @@ const Login = () => {
 
         await pendiente.crear(datosReserva);
 
-        // Eliminar únicamente después de confirmar la creación.
         sessionStorage.removeItem(pendiente.clave);
 
         reservasCreadas++;
@@ -278,133 +276,156 @@ const Login = () => {
 
   return (
     <>
-      <main className="min-h-[75vh] flex items-center justify-center bg-gradient-to-br from-emerald-50 to-white px-[1.25rem] py-[3rem]">
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-[2rem] sm:p-[2.5rem]">
+      <main className="relative min-h-[75vh] flex items-center justify-center overflow-hidden bg-[#DCE9DF] px-5 py-14">
 
-          <div className="text-center mb-[2rem]">
-            <FaMountainSun className="text-5xl text-emerald-700 mx-auto mb-[0.75rem]" />
+        {/* Decoración de fondo */}
+        <div className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-emerald-800/10 blur-3xl" />
+        <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
 
-            <h1 className="text-3xl font-bold text-emerald-900 !m-0">
-              Bienvenido
-            </h1>
+        <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-xl">
 
-            <p className="text-gray-500 !mt-[0.5rem] !mb-0">
-              Inicia sesión para continuar.
-            </p>
+          {/* Encabezado */}
+          <div className="relative overflow-hidden bg-emerald-950 px-8 py-9 text-center">
+
+            <div className="absolute -top-12 -right-10 h-36 w-36 rounded-full bg-white/5" />
+            <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-white/5" />
+
+            <div className="relative">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-400/40 bg-white/10">
+                <FaMountainSun className="text-3xl text-amber-400" />
+              </div>
+
+              <h1 className="!m-0 text-3xl font-bold text-white">
+                Bienvenido
+              </h1>
+
+              <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-amber-400" />
+
+              <p className="!mb-0 !mt-3 text-sm text-emerald-100">
+                Inicia sesión para continuar.
+              </p>
+            </div>
           </div>
 
-          <form
-            onSubmit={manejarEnvio}
-            noValidate
-            className="flex flex-col gap-[1.25rem]"
-          >
-            <InputField
-              id="correo"
-              name="correo"
-              label="Correo electrónico"
-              icono={FaEnvelope}
-              type="email"
-              placeholder="ejemplo@correo.com"
-              maxLength={60}
-              value={valores.correo}
-              onChange={manejarCambio}
-              onBlur={manejarBlur}
-              error={errores.correo}
-              tocado={tocados.correo}
-            />
+          {/* Formulario */}
+          <div className="p-7 sm:p-9">
 
-            <InputField
-              id="contrasena"
-              name="contrasena"
-              label="Contraseña"
-              icono={FaLock}
-              type={mostrarContrasena ? "text" : "password"}
-              placeholder="Ingresa tu contraseña"
-              maxLength={64}
-              value={valores.contrasena}
-              onChange={manejarCambio}
-              onBlur={manejarBlur}
-              error={errores.contrasena}
-              tocado={tocados.contrasena}
+            <form
+              onSubmit={manejarEnvio}
+              noValidate
+              className="flex flex-col gap-5"
             >
+              <InputField
+                id="correo"
+                name="correo"
+                label="Correo electrónico"
+                icono={FaEnvelope}
+                type="email"
+                placeholder="ejemplo@correo.com"
+                maxLength={60}
+                value={valores.correo}
+                onChange={manejarCambio}
+                onBlur={manejarBlur}
+                error={errores.correo}
+                tocado={tocados.correo}
+              />
+
+              <InputField
+                id="contrasena"
+                name="contrasena"
+                label="Contraseña"
+                icono={FaLock}
+                type={mostrarContrasena ? "text" : "password"}
+                placeholder="Ingresa tu contraseña"
+                maxLength={64}
+                value={valores.contrasena}
+                onChange={manejarCambio}
+                onBlur={manejarBlur}
+                error={errores.contrasena}
+                tocado={tocados.contrasena}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMostrarContrasena(!mostrarContrasena)
+                  }
+                  className="text-gray-500 transition hover:text-emerald-800"
+                  aria-label="Mostrar u ocultar contraseña"
+                >
+                  {mostrarContrasena ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </InputField>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+
+                <label className="flex items-center gap-2 text-gray-600">
+                  <input
+                    type="checkbox"
+                    name="recordarme"
+                    checked={valores.recordarme}
+                    onChange={manejarCambio}
+                    className="h-4 w-4 accent-emerald-800"
+                  />
+
+                  Recordarme
+                </label>
+
+                <Link
+                  to="/recuperar-contrasena"
+                  className="!text-emerald-800 font-semibold !no-underline transition hover:!text-amber-600"
+                >
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </div>
+
+              {mensaje && (
+                <div
+                  role="alert"
+                  className={`rounded-xl border p-3 text-sm break-words ${
+                    mensaje.tipo === "error"
+                      ? "border-red-200 bg-red-50 text-red-700"
+                      : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  }`}
+                >
+                  {mensaje.texto}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={cargando}
+                className="w-full rounded-xl bg-emerald-800 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {cargando
+                  ? "Iniciando sesión..."
+                  : "Iniciar sesión"}
+              </button>
+            </form>
+
+            {/* Registro */}
+            <div className="mt-7 border-t border-emerald-100 pt-6 text-center">
+
+              <p className="!mb-4 text-gray-600">
+                ¿Todavía no tienes una cuenta?
+              </p>
+
               <button
                 type="button"
-                onClick={() =>
-                  setMostrarContrasena(!mostrarContrasena)
-                }
-                className="text-gray-500 hover:text-emerald-700"
-                aria-label="Mostrar u ocultar contraseña"
+                onClick={() => setModalAbierto(true)}
+                className="w-full rounded-xl border-2 border-emerald-800 py-3 font-bold text-emerald-800 transition hover:bg-emerald-800 hover:text-white"
               >
-                {mostrarContrasena ? <FaEyeSlash /> : <FaEye />}
+                Crear cuenta
               </button>
-            </InputField>
-
-            <div className="flex items-center justify-between gap-[0.75rem] text-sm">
-              <label className="flex items-center gap-[0.5rem] text-gray-600">
-                <input
-                  type="checkbox"
-                  name="recordarme"
-                  checked={valores.recordarme}
-                  onChange={manejarCambio}
-                  className="accent-emerald-700"
-                />
-
-                Recordarme
-              </label>
 
               <Link
-                to="/recuperar-contrasena"
-                className="!text-emerald-700 font-semibold hover:!text-emerald-900 !no-underline"
+                to="/"
+                className="mt-5 block text-sm !text-gray-500 !no-underline transition hover:!text-emerald-800"
               >
-                ¿Olvidaste tu contraseña?
+                Volver al inicio
               </Link>
             </div>
 
-            {mensaje && (
-              <div
-                role="alert"
-                className={`p-[0.75rem] rounded-lg text-sm break-words ${
-                  mensaje.tipo === "error"
-                    ? "bg-red-100 text-red-700"
-                    : "bg-emerald-50 text-emerald-800"
-                }`}
-              >
-                {mensaje.texto}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={cargando}
-              className="w-full bg-emerald-700 hover:bg-emerald-800 !text-white font-bold py-[0.75rem] rounded-xl transition disabled:opacity-60"
-            >
-              {cargando
-                ? "Iniciando sesión..."
-                : "Iniciar sesión"}
-            </button>
-          </form>
-
-          <div className="text-center mt-[1.75rem] border-t border-gray-100 pt-[1.5rem]">
-            <p className="text-gray-600 !mb-[0.75rem]">
-              ¿Todavía no tienes una cuenta?
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setModalAbierto(true)}
-              className="w-full border-2 border-emerald-700 text-emerald-700 hover:bg-emerald-700 hover:!text-white font-bold py-[0.75rem] rounded-xl transition"
-            >
-              Crear cuenta
-            </button>
-
-            <Link
-              to="/"
-              className="block text-sm !text-gray-500 hover:!text-emerald-700 mt-[1.25rem] !no-underline"
-            >
-              Volver al inicio
-            </Link>
           </div>
-
         </div>
       </main>
 

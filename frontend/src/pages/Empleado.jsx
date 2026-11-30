@@ -3,11 +3,11 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
-  FaMountainSun,
   FaGaugeHigh,
   FaMapLocationDot,
   FaCalendarCheck,
   FaCalendarDays,
+  FaEnvelope,
   FaGlobe,
   FaBars,
   FaXmark,
@@ -17,20 +17,45 @@ import {
 } from "react-icons/fa6";
 
 import ServiciosAdmin from "../components/admin/servicios/ServiciosAdmin";
+import MensajesAdmin from "../components/admin/mensajes/MensajesAdmin";
 import ReservasEmpleado from "../components/empleado/ReservasEmpleado";
 import EventosEmpleado from "../components/empleado/EventosEmpleado";
 
 const opciones = [
-  { nombre: "Resumen", icono: FaGaugeHigh },
+  { nombre: "Dashboard", icono: FaGaugeHigh },
   { nombre: "Servicios", icono: FaMapLocationDot },
   { nombre: "Eventos", icono: FaCalendarDays },
   { nombre: "Reservas", icono: FaCalendarCheck },
+  { nombre: "Mensajes", icono: FaEnvelope },
+];
+
+const tarjetasResumen = [
+  {
+    nombre: "Servicios",
+    descripcion: "Consulta y gestiona los servicios turísticos.",
+    icono: FaMapLocationDot,
+  },
+  {
+    nombre: "Eventos",
+    descripcion: "Consulta y registra eventos turísticos.",
+    icono: FaCalendarDays,
+  },
+  {
+    nombre: "Reservas",
+    descripcion: "Consulta y actualiza las reservas.",
+    icono: FaCalendarCheck,
+  },
+  {
+    nombre: "Mensajes",
+    descripcion: "Responde las inquietudes de los visitantes.",
+    icono: FaEnvelope,
+  },
 ];
 
 function Empleado() {
   const navigate = useNavigate();
 
-  const [seccion, setSeccion] = useState("Resumen");
+  const [seccion, setSeccion] = useState("Dashboard");
   const [sidebarExpandido, setSidebarExpandido] = useState(true);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
 
@@ -39,6 +64,7 @@ function Empleado() {
     setMenuMovilAbierto(false);
   };
 
+  // CERRAR SESIÓN
   const cerrarSesion = () => {
     localStorage.removeItem("sesion");
     sessionStorage.removeItem("sesion");
@@ -47,66 +73,76 @@ function Empleado() {
     navigate("/", { replace: true });
   };
 
+  // MOSTRAR CONTENIDO
   const renderizarContenido = () => {
     switch (seccion) {
-      case "Resumen":
+      case "Dashboard":
         return (
           <div className="space-y-8">
+            {/* BIENVENIDA */}
             <div>
-              <h2 className="text-2xl font-bold text-gray-800">
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">
+                Panel de empleado
+              </span>
+
+              <h2 className="mt-4 text-2xl font-bold tracking-tight text-emerald-950 sm:text-3xl">
                 Bienvenido al panel de empleado
               </h2>
 
-              <p className="mt-2 text-gray-500">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-500">
                 Desde aquí puedes consultar y gestionar servicios,
-                eventos y reservas turísticas.
+                eventos, reservas y mensajes de los visitantes.
               </p>
             </div>
 
-            <section className="rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-600 p-7 text-white shadow-lg sm:p-9">
-              <div className="flex items-center gap-3">
-                <FaMountainSun
-                  size={34}
-                  className="text-emerald-200"
-                />
+            {/* BANNER PRINCIPAL */}
+            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 p-7 text-white shadow-lg sm:p-10">
+              <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[35px] border-white/5" />
 
-                <h3 className="text-2xl font-bold">
-                  Turismo en Colombia
+              <div className="absolute -bottom-24 right-52 h-64 w-64 rounded-full bg-amber-400/10 blur-2xl" />
+
+              <div className="relative max-w-2xl">
+                <p className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                  Azyra
+                </p>
+
+                <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
+                  Descubre · Explora · Conecta
+                </p>
+
+                <h3 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+                  Bienvenido a tu espacio de trabajo
                 </h3>
-              </div>
 
-              <p className="mt-4 max-w-2xl leading-relaxed text-emerald-50">
-                Gestiona los servicios turísticos, registra eventos
-                y acompaña el proceso de reservas de los visitantes.
-              </p>
+                <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-100 sm:text-base">
+                  Gestiona los servicios turísticos, registra eventos,
+                  acompaña el proceso de reservas y responde las
+                  inquietudes de los visitantes desde un solo lugar.
+                </p>
+
+                <div className="mt-7 flex items-center gap-2">
+                  <span className="h-1 w-10 rounded-full bg-amber-400" />
+                  <span className="h-1 w-5 rounded-full bg-blue-400" />
+                  <span className="h-1 w-3 rounded-full bg-red-400" />
+                  <span className="h-1 w-2 rounded-full bg-white" />
+                </div>
+              </div>
             </section>
 
+            {/* ACCESOS RÁPIDOS */}
             <section>
-              <h3 className="mb-5 text-lg font-bold text-gray-800">
-                Accesos rápidos
-              </h3>
+              <div className="mb-5">
+                <h3 className="text-xl font-bold text-emerald-950">
+                  Accesos rápidos
+                </h3>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  {
-                    nombre: "Servicios",
-                    descripcion:
-                      "Consulta y gestiona servicios turísticos",
-                    icono: FaMapLocationDot,
-                  },
-                  {
-                    nombre: "Eventos",
-                    descripcion:
-                      "Consulta y registra eventos turísticos",
-                    icono: FaCalendarDays,
-                  },
-                  {
-                    nombre: "Reservas",
-                    descripcion:
-                      "Consulta y actualiza reservas",
-                    icono: FaCalendarCheck,
-                  },
-                ].map((tarjeta) => {
+                <p className="mt-1 text-sm text-gray-500">
+                  Selecciona un módulo para realizar tus actividades.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                {tarjetasResumen.map((tarjeta) => {
                   const Icono = tarjeta.icono;
 
                   return (
@@ -114,24 +150,47 @@ function Empleado() {
                       key={tarjeta.nombre}
                       type="button"
                       onClick={() => cambiarSeccion(tarjeta.nombre)}
-                      className="rounded-xl border border-gray-100 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                      className="group rounded-2xl border border-emerald-100 bg-white p-6 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
                     >
-                      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                        <Icono size={22} />
+                      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#DCE9DF] text-emerald-800 transition duration-300 group-hover:bg-emerald-900 group-hover:text-white">
+                        <Icono size={21} />
                       </div>
 
-                      <h4 className="font-bold text-gray-800">
+                      <h4 className="font-bold text-emerald-950">
                         {tarjeta.nombre}
                       </h4>
 
-                      <p className="mt-2 text-sm text-gray-500">
+                      <p className="mt-2 text-sm leading-relaxed text-gray-500">
                         {tarjeta.descripcion}
                       </p>
+
+                      <div className="mt-5 flex items-center gap-2 text-xs font-bold text-emerald-800">
+                        Ir al módulo
+
+                        <FaChevronRight
+                          size={10}
+                          className="transition-transform group-hover:translate-x-1"
+                        />
+                      </div>
                     </button>
                   );
                 })}
               </div>
             </section>
+
+            {/* INFORMACIÓN INFERIOR */}
+            <div className="flex items-start gap-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+              <div>
+                <h4 className="font-bold text-emerald-950">
+                  Azyra
+                </h4>
+
+                <p className="mt-1 text-sm leading-relaxed text-gray-500">
+                  Plataforma de gestión turística. Utiliza el menú
+                  lateral para acceder a las herramientas de trabajo.
+                </p>
+              </div>
+            </div>
           </div>
         );
 
@@ -144,55 +203,77 @@ function Empleado() {
       case "Reservas":
         return <ReservasEmpleado />;
 
+      case "Mensajes":
+        return <MensajesAdmin />;
+
       default:
         return null;
     }
   };
 
+  // SIDEBAR
   const renderizarSidebar = (esMovil = false) => {
     const mostrarTexto = sidebarExpandido || esMovil;
 
     return (
       <>
+        {/* ENCABEZADO DEL SIDEBAR */}
         <div
-          className={`flex h-20 items-center border-b border-white/10 ${
-            mostrarTexto ? "justify-between px-6" : "justify-center px-2"
+          className={`relative flex h-[88px] shrink-0 items-center border-b border-white/10 ${
+            mostrarTexto ? "justify-center px-12" : "justify-center px-2"
           }`}
         >
-          <div className="flex items-center gap-3 overflow-hidden">
-            <FaMountainSun
-              size={30}
-              className="shrink-0 text-emerald-400"
-            />
+          {mostrarTexto && (
+            <div className="flex min-w-0 flex-col items-center text-center">
+              <h1 className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-white">
+                Azyra
+              </h1>
 
-            {mostrarTexto && (
-              <div className="min-w-0">
-                <h1 className="whitespace-nowrap text-lg font-bold">
-                  Colombia
-                </h1>
+              <p className="mt-0.5 whitespace-nowrap text-[11px] font-medium tracking-wide text-emerald-200">
+                PANEL DE EMPLEADO
+              </p>
+            </div>
+          )}
 
-                <p className="whitespace-nowrap text-xs text-emerald-200">
-                  Panel de empleado
-                </p>
-              </div>
-            )}
-          </div>
-
-          {esMovil && (
+          {/* BOTÓN PARA CONTRAER O CERRAR */}
+          {esMovil ? (
             <button
               type="button"
               onClick={() => setMenuMovilAbierto(false)}
-              className="text-white"
               aria-label="Cerrar menú"
+              className="absolute right-4 flex h-8 w-8 items-center justify-center rounded-lg text-emerald-100 transition hover:bg-white/10 hover:text-white"
             >
-              <FaXmark size={22} />
+              <FaXmark size={19} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSidebarExpandido(!sidebarExpandido)}
+              aria-label={
+                sidebarExpandido
+                  ? "Contraer menú lateral"
+                  : "Expandir menú lateral"
+              }
+              title={
+                sidebarExpandido
+                  ? "Contraer menú"
+                  : "Expandir menú"
+              }
+              className="absolute right-4 flex h-8 w-8 items-center justify-center rounded-lg text-emerald-200 transition hover:bg-white/10 hover:text-white"
+            >
+              {sidebarExpandido ? (
+                <FaChevronLeft size={13} />
+              ) : (
+                <FaChevronRight size={13} />
+              )}
             </button>
           )}
         </div>
 
-        <nav className="flex-1 space-y-2 overflow-y-auto px-3 py-6">
+        {/* NAVEGACIÓN */}
+        <nav className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-y-contain px-3 py-6 scrollbar-none">
           {mostrarTexto && (
-            <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300">
               Menú principal
             </p>
           )}
@@ -207,20 +288,32 @@ function Empleado() {
                 type="button"
                 onClick={() => cambiarSeccion(opcion.nombre)}
                 title={!mostrarTexto ? opcion.nombre : ""}
-                className={`flex w-full items-center rounded-xl py-3 transition ${
+                aria-current={activa ? "page" : undefined}
+                className={`group relative flex w-full items-center rounded-xl py-3 transition-all duration-200 ${
                   mostrarTexto
                     ? "gap-3 px-4"
                     : "justify-center px-2"
                 } ${
                   activa
-                    ? "bg-emerald-700 font-semibold text-white shadow-md"
-                    : "text-emerald-100 hover:bg-white/10"
+                    ? "bg-white/10 font-semibold text-white shadow-sm"
+                    : "text-emerald-100 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <Icono size={19} className="shrink-0" />
+                {activa && (
+                  <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-amber-400" />
+                )}
+
+                <Icono
+                  size={18}
+                  className={`shrink-0 transition ${
+                    activa
+                      ? "text-amber-300"
+                      : "text-emerald-300 group-hover:text-white"
+                  }`}
+                />
 
                 {mostrarTexto && (
-                  <span className="whitespace-nowrap">
+                  <span className="whitespace-nowrap text-sm">
                     {opcion.nombre}
                   </span>
                 )}
@@ -229,24 +322,27 @@ function Empleado() {
           })}
         </nav>
 
-        <div className="space-y-2 border-t border-white/10 p-3">
+        {/* ACCIONES INFERIORES */}
+        <div className="shrink-0 space-y-2 border-t border-white/10 p-3">
+          {/* VOLVER AL SITIO WEB */}
           <Link
             to="/"
             onClick={() => setMenuMovilAbierto(false)}
             title={!mostrarTexto ? "Volver al sitio web" : ""}
-            className={`flex items-center rounded-xl py-3 text-emerald-100 no-underline transition hover:bg-white/10 hover:text-white ${
+            className={`flex items-center rounded-xl py-3 text-white no-underline transition hover:bg-white/10 hover:text-white ${
               mostrarTexto ? "gap-3 px-4" : "justify-center px-2"
             }`}
           >
-            <FaGlobe size={19} className="shrink-0" />
+            <FaGlobe size={18} className="shrink-0 text-white" />
 
             {mostrarTexto && (
-              <span className="whitespace-nowrap text-sm font-medium">
+              <span className="whitespace-nowrap text-sm font-medium text-white">
                 Volver al sitio web
               </span>
             )}
           </Link>
 
+          {/* CERRAR SESIÓN */}
           <button
             type="button"
             onClick={cerrarSesion}
@@ -255,7 +351,7 @@ function Empleado() {
               mostrarTexto ? "gap-3 px-4" : "justify-center px-2"
             }`}
           >
-            <FaRightFromBracket size={19} className="shrink-0" />
+            <FaRightFromBracket size={18} className="shrink-0" />
 
             {mostrarTexto && (
               <span className="whitespace-nowrap text-sm font-medium">
@@ -264,14 +360,15 @@ function Empleado() {
             )}
           </button>
 
+          {/* PIE DEL SIDEBAR */}
           {mostrarTexto && (
-            <div className="mt-3 border-t border-white/10 px-3 pt-4">
-              <p className="text-xs text-emerald-300">
-                Sistema de gestión turística
+            <div className="border-t border-white/10 px-3 pt-4">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                Azyra
               </p>
 
-              <p className="mt-1 text-sm font-medium text-white">
-                Turismo en Colombia
+              <p className="mt-1 text-xs text-emerald-200">
+                Tu espacio de trabajo
               </p>
             </div>
           )}
@@ -281,95 +378,88 @@ function Empleado() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-[#F5F8F5]">
+      {/* FONDO DEL MENÚ MÓVIL */}
       {menuMovilAbierto && (
         <button
           type="button"
           aria-label="Cerrar menú"
           onClick={() => setMenuMovilAbierto(false)}
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-emerald-950/60 backdrop-blur-sm lg:hidden"
         />
       )}
 
+      {/* SIDEBAR DE ESCRITORIO */}
       <aside
         className={`fixed left-0 top-0 z-30 hidden h-screen flex-col bg-emerald-950 text-white shadow-xl transition-all duration-300 lg:flex ${
           sidebarExpandido ? "w-72" : "w-20"
         }`}
       >
         {renderizarSidebar()}
-
-        <button
-          type="button"
-          onClick={() => setSidebarExpandido(!sidebarExpandido)}
-          aria-label={
-            sidebarExpandido
-              ? "Contraer menú lateral"
-              : "Expandir menú lateral"
-          }
-          title={sidebarExpandido ? "Contraer menú" : "Expandir menú"}
-          className="absolute -right-3 top-24 flex h-7 w-7 items-center justify-center rounded-full border border-emerald-800 bg-white text-emerald-900 shadow-md transition hover:bg-emerald-100"
-        >
-          {sidebarExpandido ? (
-            <FaChevronLeft size={11} />
-          ) : (
-            <FaChevronRight size={11} />
-          )}
-        </button>
       </aside>
 
+      {/* SIDEBAR MÓVIL */}
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col bg-emerald-950 text-white shadow-xl transition-transform duration-300 lg:hidden ${
-          menuMovilAbierto ? "translate-x-0" : "-translate-x-full"
+        className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col bg-emerald-950 text-white shadow-2xl transition-transform duration-300 lg:hidden ${
+          menuMovilAbierto
+            ? "translate-x-0"
+            : "-translate-x-full"
         }`}
       >
         {renderizarSidebar(true)}
       </aside>
 
+      {/* CONTENIDO PRINCIPAL */}
       <div
         className={`min-h-screen transition-all duration-300 ${
           sidebarExpandido ? "lg:ml-72" : "lg:ml-20"
         }`}
       >
-        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-gray-200 bg-white px-5 shadow-sm sm:px-8">
+        {/* BARRA SUPERIOR */}
+        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-emerald-100 bg-white/95 px-5 shadow-sm backdrop-blur-md sm:px-8">
           <div className="flex items-center gap-4">
+            {/* BOTÓN MENÚ MÓVIL */}
             <button
               type="button"
               onClick={() => setMenuMovilAbierto(true)}
-              className="text-gray-700 transition hover:text-emerald-700 lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-emerald-900 transition hover:bg-emerald-50 lg:hidden"
               aria-label="Abrir menú"
             >
-              <FaBars size={22} />
+              <FaBars size={21} />
             </button>
 
+            {/* SECCIÓN ACTUAL */}
             <div>
-              <h2 className="text-lg font-bold text-gray-800">
+              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-emerald-600">
+                Azyra
+              </p>
+
+              <h2 className="text-lg font-bold text-emerald-950">
                 {seccion}
               </h2>
-
-              <p className="hidden text-xs text-gray-500 sm:block">
-                Panel de empleado
-              </p>
             </div>
           </div>
 
+          {/* PERFIL DEL EMPLEADO */}
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-emerald-100 bg-[#DCE9DF] font-bold text-emerald-900">
               E
             </div>
 
-            <div className="hidden sm:block">
-              <p className="text-sm font-semibold text-gray-800">
+            <div className="hidden flex-col items-center text-center sm:flex">
+              <p className="text-sm font-bold leading-none text-emerald-950">
                 Empleado
               </p>
 
-              <p className="text-xs text-gray-500">
-                Gestión de servicios, eventos y reservas
+              <p className="mt-0 text-xs leading-none text-gray-500">
+                Gestión de plataforma
               </p>
             </div>
           </div>
         </header>
 
-        <main className="p-5 sm:p-8">
+        {/* CONTENIDO DE CADA SECCIÓN */}
+        <main className="min-w-0 p-5 sm:p-8">
           {renderizarContenido()}
         </main>
       </div>

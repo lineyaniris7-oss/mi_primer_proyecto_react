@@ -4,7 +4,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.modelos import Cliente, Rol, Usuario
-from app.schemas.auth import LoginIn, RegistroIn
+from app.schemas.auth import (
+    ActualizarDatosIn,
+    LoginIn,
+    RegistroIn,
+)
 from app.services.seguridad import (
     crear_token,
     hashear_password,
@@ -101,8 +105,6 @@ def iniciar_sesion(db: Session, datos: LoginIn) -> dict:
         .first()
     )
 
-    # No revelar si el correo existe, la cuenta está inactiva
-    # o la contraseña es incorrecta.
     if (
         not usuario
         or not usuario.activo
@@ -136,4 +138,63 @@ def iniciar_sesion(db: Session, datos: LoginIn) -> dict:
             "nombre": nombre,
             "rol": usuario.rol.nombre,
         },
+    }
+
+
+def actualizar_datos_usuario(
+    db: Session,
+    usuario: Usuario,
+    datos: ActualizarDatosIn
+) -> dict:
+    correo = datos.correo.strip().lower()
+
+    usuario_existente = (
+        db.query(Usuario)
+        .filter(
+            Usuario.correo == correo,
+            Usuario.id != usuario.id
+        )
+        .first()
+    )
+
+    if usuario_existente:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Ese correo ya está registrado por otra cuenta."
+        )
+
+    if not usuario.cliente:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "No tienes permiso para modificar estos datos."
+        )
+
+    usuario.nombre = datos.nombre
+    usuario.apellido = datos.apellido
+    usuario.correo = correo
+
+    usuario.cliente.nombre = datos.nombre
+    usuario.cliente.apellido = datos.apellido
+
+    try:
+        db.commit()
+        db.refresh(usuario)
+        db.refresh(usuario.cliente)
+
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "No fue posible actualizar los datos. Verifica que el correo no esté registrado."
+        )
+
+    return {
+        "id": usuario.id,
+        "nombre": usuario.cliente.nombre,
+        "apellido": usuario.cliente.apellido,
+        "nombre_completo": (
+            f"{usuario.cliente.nombre} {usuario.cliente.apellido}"
+        ),
+        "correo": usuario.correo,
+        "rol": usuario.rol.nombre,
     }
