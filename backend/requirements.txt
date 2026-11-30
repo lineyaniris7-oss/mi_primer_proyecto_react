@@ -26,3 +26,6 @@ watchfiles==1.3.0
 websockets==17.4
 cloudinary
 python-multipart
+cloudinary
+python-multipart
+email-validator
