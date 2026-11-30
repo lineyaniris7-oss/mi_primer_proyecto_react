@@ -2,49 +2,62 @@
 
 Aplicación web full stack desarrollada como parte del **Segundo Entregable de la competencia React** del SENA.
 
-**Información académica**
+## Información académica
 
-- Ficha: 3504434
-- Trimestre: 03
-- Ambiente: 701
-- Instructor: Jhan Hader Muñoz
+- **Ficha:** 3504434
+- **Trimestre:** 03
+- **Ambiente:** 701
+- **Instructor:** Jhan Hader Muñoz
+- **Aprendiz:** Line Yaniris Galeano Patiño
+
+## Enlaces del proyecto
+
+| Componente | Enlace |
+|---|---|
+| **Frontend – Sitio web público** | https://azyra-colombia-frontend.onrender.com |
+| **Backend – API** | https://azyra-colombia-backend.onrender.com |
+| **Documentación Swagger** | https://azyra-colombia-backend.onrender.com/docs |
+| **Repositorio GitHub** | https://github.com/lineyaniris7-oss/mi_primer_proyecto_react |
 
 Azyra Colombia es una plataforma web orientada a la gestión y consulta de servicios turísticos, eventos y reservas. Cuenta con diferentes tipos de usuarios y paneles de administración según sus roles y permisos.
 
+---
+
 ## Tecnologías utilizadas
 
-| Área                 | Tecnologías             |
-| -------------------- | ----------------------- |
-| Frontend             | React, Vite, JavaScript |
-| Estilos              | Tailwind CSS            |
-| Navegación           | React Router DOM        |
-| Backend              | Python, FastAPI         |
-| ORM                  | SQLAlchemy              |
-| Base de datos        | PostgreSQL (Neon)       |
-| API                  | REST                    |
-| Documentación        | Swagger UI              |
-| Imágenes             | Cloudinary              |
-| Control de versiones | Git y GitHub            |
-| Despliegue           | Render                  |
+| Área | Tecnologías |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| Estilos | Tailwind CSS |
+| Navegación | React Router DOM |
+| Backend | Python, FastAPI |
+| ORM | SQLAlchemy |
+| Base de datos | PostgreSQL (Neon) |
+| API | REST |
+| Validación | Pydantic |
+| Documentación | Swagger UI |
+| Imágenes | Cloudinary |
+| Control de versiones | Git y GitHub |
+| Despliegue | Render |
 
 ---
 
 ## Tabla de contenido
 
-1. [Descripción del proyecto](#descripción-del-proyecto)
-2. [Funcionalidades](#funcionalidades)
-3. [Arquitectura del proyecto](#arquitectura-del-proyecto)
-4. [Estructura de carpetas](#estructura-de-carpetas)
-5. [Requisitos previos](#requisitos-previos)
-6. [Instalación y ejecución local](#instalación-y-ejecución-local)
-7. [Variables de entorno](#variables-de-entorno)
-8. [Roles y permisos](#roles-y-permisos)
-9. [API REST y documentación](#api-rest-y-documentación)
-10. [Scripts auxiliares](#scripts-auxiliares)
-11. [Seguridad](#seguridad)
-12. [Despliegue](#despliegue)
-13. [Cumplimiento del entregable](#cumplimiento-del-entregable)
-14. [Autora](#autora)
+1. [Descripción del proyecto](#1-descripción-del-proyecto)
+2. [Funcionalidades](#2-funcionalidades)
+3. [Arquitectura del proyecto](#3-arquitectura-del-proyecto)
+4. [Estructura de carpetas](#4-estructura-de-carpetas)
+5. [Requisitos previos](#5-requisitos-previos)
+6. [Instalación y ejecución local](#6-instalación-y-ejecución-local)
+7. [Variables de entorno](#7-variables-de-entorno)
+8. [Roles y permisos](#8-roles-y-permisos)
+9. [API REST y documentación](#9-api-rest-y-documentación)
+10. [Scripts auxiliares](#10-scripts-auxiliares)
+11. [Seguridad](#11-seguridad)
+12. [Despliegue](#12-despliegue)
+13. [Cumplimiento del entregable](#13-cumplimiento-del-entregable)
+14. [Autora](#14-autora)
 
 ---
 
@@ -113,6 +126,8 @@ Permite realizar las funciones operativas autorizadas, entre ellas:
 
 Los eventos creados por empleados quedan pendientes de aprobación del administrador.
 
+El empleado no tiene permisos para editar o eliminar eventos, eliminar servicios ni administrar usuarios o roles.
+
 ### 2.5. Panel de cliente
 
 El cliente cuenta con un espacio personal que permite:
@@ -129,7 +144,7 @@ El cliente cuenta con un espacio personal que permite:
 - Consulta de disponibilidad.
 - Cancelación de reservas.
 - Actualización de los cupos disponibles de los eventos cuando se cancela una reserva.
-- Capacidad máxima establecida para los eventos: 30 personas.
+- Capacidad máxima establecida para los eventos: **30 personas**.
 
 ---
 
@@ -152,32 +167,32 @@ Almacena la información de usuarios, empleados, servicios, eventos, reservas, p
 ### Flujo general de funcionamiento
 
 ```text
-              USUARIO
-                 |
-                 v
-        FRONTEND - REACT
-                 |
-                 | Solicitudes HTTP
-                 v
-          BACKEND - FASTAPI
-                 |
-        ---------------------
-        |         |         |
-        v         v         v
-     Routers   Services  Schemas
-        |         |         |
-        |         v         |
-        |    Reglas de      |
-        |     negocio      |
-        |         |         |
-        --------- v ---------
-                  |
-                  v
-             SQLAlchemy
-                  |
-                  v
-          BASE DE DATOS
-          PostgreSQL Neon
+                 USUARIO
+                    |
+                    v
+           FRONTEND - REACT
+                    |
+                    | Solicitudes HTTP
+                    v
+            BACKEND - FASTAPI
+                    |
+          ---------------------
+          |         |         |
+          v         v         v
+       Routers   Services  Schemas
+          |         |         |
+          |         v         |
+          |    Reglas de      |
+          |     negocio      |
+          |         |         |
+          --------- v ---------
+                    |
+                    v
+               SQLAlchemy
+                    |
+                    v
+             BASE DE DATOS
+             PostgreSQL Neon
 ```
 
 ---
@@ -239,7 +254,6 @@ segundo_proyecto/
 │   │   ├── __init__.py
 │   │   └── main.py
 │   │
-│   ├── .env
 │   ├── .env.example
 │   ├── crear_admin.py
 │   ├── registrar_permisos_eventos.py
@@ -279,7 +293,6 @@ segundo_proyecto/
 │   │   ├── index.css
 │   │   └── main.jsx
 │   │
-│   ├── .env
 │   ├── .gitignore
 │   ├── eslint.config.js
 │   ├── index.html
@@ -290,28 +303,28 @@ segundo_proyecto/
 └── .gitignore
 ```
 
-**Descripción de las principales carpetas del backend**
+### Descripción de las principales carpetas del backend
 
-| Carpeta o archivo | Responsabilidad                                         |
-| ----------------- | ------------------------------------------------------- |
-| `database/`       | Configuración y conexión con PostgreSQL.                |
-| `models/`         | Definición de los modelos de la base de datos.          |
-| `routers/`        | Definición de las rutas y endpoints de la API.          |
-| `schemas/`        | Validación y estructura de los datos mediante Pydantic. |
-| `services/`       | Lógica de negocio de la aplicación.                     |
-| `main.py`         | Inicialización de FastAPI y registro de los routers.    |
+| Carpeta o archivo | Responsabilidad |
+|---|---|
+| `database/` | Configuración y conexión con PostgreSQL. |
+| `models/` | Definición de los modelos de la base de datos. |
+| `routers/` | Definición de las rutas y endpoints de la API. |
+| `schemas/` | Validación y estructura de los datos mediante Pydantic. |
+| `services/` | Lógica de negocio de la aplicación. |
+| `main.py` | Inicialización de FastAPI y registro de los routers. |
 
-**Descripción de las principales carpetas del frontend**
+### Descripción de las principales carpetas del frontend
 
-| Carpeta       | Responsabilidad                                        |
-| ------------- | ------------------------------------------------------ |
+| Carpeta | Responsabilidad |
+|---|---|
 | `components/` | Componentes reutilizables e interfaces de los módulos. |
-| `pages/`      | Páginas principales de la aplicación.                  |
-| `routes/`     | Configuración de rutas y protección de acceso.         |
-| `services/`   | Comunicación con los endpoints del backend.            |
-| `hooks/`      | Hooks personalizados.                                  |
-| `utils/`      | Funciones auxiliares y validaciones.                   |
-| `assets/`     | Recursos gráficos e imágenes.                          |
+| `pages/` | Páginas principales de la aplicación. |
+| `routes/` | Configuración de rutas y protección de acceso. |
+| `services/` | Comunicación con los endpoints del backend. |
+| `hooks/` | Hooks personalizados. |
+| `utils/` | Funciones auxiliares y validaciones. |
+| `assets/` | Recursos gráficos e imágenes. |
 
 ---
 
@@ -332,8 +345,8 @@ Para ejecutar el proyecto localmente se necesita:
 ### 6.1. Clonar el repositorio
 
 ```bash
-git clone URL_DEL_REPOSITORIO
-cd segundo_proyecto
+git clone https://github.com/lineyaniris7-oss/mi_primer_proyecto_react.git
+cd mi_primer_proyecto_react
 ```
 
 ### 6.2. Configurar el backend
@@ -396,7 +409,7 @@ Instalar las dependencias:
 npm install
 ```
 
-Configurar las variables de entorno del frontend según la configuración de la API.
+Configurar las variables de entorno del frontend según la dirección de la API.
 
 Ejecutar el servidor de desarrollo:
 
@@ -446,11 +459,11 @@ Las variables públicas que necesite el frontend deben utilizar el prefijo `VITE
 
 La aplicación maneja tres roles principales:
 
-| Rol           | Descripción                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------------- |
+| Rol | Descripción |
+|---|---|
 | Administrador | Tiene control administrativo de la plataforma y gestiona usuarios, roles, permisos y módulos. |
-| Empleado      | Realiza las operaciones autorizadas para su función, de acuerdo con los permisos asignados.   |
-| Cliente       | Consulta los servicios y eventos públicos y gestiona su información personal y sus reservas.  |
+| Empleado | Realiza las operaciones autorizadas para su función, de acuerdo con los permisos asignados. |
+| Cliente | Consulta los servicios y eventos públicos y gestiona su información personal y sus reservas. |
 
 El control de acceso se realiza mediante las rutas protegidas del frontend y las validaciones de autenticación y autorización del backend.
 
@@ -464,7 +477,17 @@ El backend está desarrollado con FastAPI y expone endpoints para la comunicaci�
 
 La documentación interactiva se genera automáticamente mediante Swagger UI.
 
-Con el backend ejecutándose localmente:
+### Documentación en producción
+
+**Swagger UI:**
+
+https://azyra-colombia-backend.onrender.com/docs
+
+**OpenAPI:**
+
+https://azyra-colombia-backend.onrender.com/openapi.json
+
+### Documentación local
 
 **Swagger UI:**
 
@@ -492,13 +515,13 @@ http://127.0.0.1:8000/openapi.json
 
 ### Métodos HTTP
 
-| Método | Uso                                                     |
-| ------ | ------------------------------------------------------- |
-| GET    | Consultar información.                                  |
-| POST   | Crear registros o ejecutar operaciones.                 |
-| PUT    | Actualizar información.                                 |
-| PATCH  | Actualizar parcialmente, cuando el endpoint lo permite. |
-| DELETE | Eliminar registros, cuando el endpoint lo permite.      |
+| Método | Uso |
+|---|---|
+| GET | Consultar información. |
+| POST | Crear registros o ejecutar operaciones. |
+| PUT | Actualizar información. |
+| PATCH | Actualizar parcialmente, cuando el endpoint lo permite. |
+| DELETE | Eliminar registros, cuando el endpoint lo permite. |
 
 Los endpoints y sus parámetros pueden consultarse directamente en Swagger.
 
@@ -508,9 +531,9 @@ Los endpoints y sus parámetros pueden consultarse directamente en Swagger.
 
 El backend incluye scripts para realizar tareas administrativas sobre la base de datos.
 
-| Archivo                         | Función                                                      |
-| ------------------------------- | ------------------------------------------------------------ |
-| `crear_admin.py`                | Permite crear el usuario administrador inicial.              |
+| Archivo | Función |
+|---|---|
+| `crear_admin.py` | Permite crear el usuario administrador inicial. |
 | `registrar_permisos_eventos.py` | Registra los permisos correspondientes al módulo de eventos. |
 
 Estos scripts se ejecutan desde la carpeta `backend`, con el entorno virtual activo y las variables de entorno correctamente configuradas.
@@ -535,18 +558,56 @@ Los archivos `.env`, `.venv`, `node_modules` y `dist` no deben incluirse en el r
 
 ## 12. Despliegue
 
-El proyecto está preparado para desplegar sus componentes de manera independiente:
+El proyecto se encuentra desplegado y funcionando en Render. Sus componentes están publicados de manera independiente y conectados entre sí.
 
-| Componente    | Servicio           |
-| ------------- | ------------------ |
-| Frontend      | Render Static Site |
-| Backend       | Render Web Service |
+### Servicios utilizados
+
+| Componente | Servicio |
+|---|---|
+| Frontend | Render Static Site |
+| Backend | Render Web Service |
 | Base de datos | PostgreSQL en Neon |
-| Imágenes      | Cloudinary         |
+| Imágenes | Cloudinary |
 
-El frontend consume la API publicada en Render. El backend se conecta a la base de datos PostgreSQL mediante sus variables de entorno.
+### Enlaces de producción
 
-Las direcciones públicas de los servicios se agregarán una vez finalizado el despliegue.
+**Frontend – Azyra Colombia**
+
+https://azyra-colombia-frontend.onrender.com
+
+**Backend – API**
+
+https://azyra-colombia-backend.onrender.com
+
+**Documentación Swagger**
+
+https://azyra-colombia-backend.onrender.com/docs
+
+**Repositorio GitHub**
+
+https://github.com/lineyaniris7-oss/mi_primer_proyecto_react
+
+### Configuración de despliegue en Render
+
+**Frontend:**
+
+- Tipo de servicio: Static Site.
+- Root Directory: `frontend`.
+- Build Command: `npm install && npm run build`.
+- Publish Directory: `dist`.
+
+**Backend:**
+
+- Tipo de servicio: Web Service.
+- Root Directory: `backend`.
+- Build Command: `pip install -r requirements.txt`.
+- Start Command:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+El frontend consume la API publicada en Render. El backend se conecta a la base de datos PostgreSQL mediante sus variables de entorno y utiliza Cloudinary para la gestión de imágenes.
 
 ---
 
@@ -573,9 +634,12 @@ Las direcciones públicas de los servicios se agregarán una vez finalizado el d
 - [x] API REST.
 - [x] Documentación Swagger.
 - [x] Conexión con PostgreSQL en Neon.
+- [x] Integración con Cloudinary.
 - [x] Repositorio en GitHub.
-- [x] Despliegue del frontend y backend en Render.
-
+- [x] Despliegue del frontend en Render.
+- [x] Despliegue del backend en Render.
+- [x] Comunicación entre frontend y backend.
+- [x] Verificación del funcionamiento de la aplicación desplegada.
 
 ---
 
@@ -584,5 +648,7 @@ Las direcciones públicas de los servicios se agregarán una vez finalizado el d
 **Line Yaniris Galeano Patiño**
 
 Aprendiz SENA
+
 Centro de Servicios y Gestión Empresarial
+
 Medellín, Antioquia, Colombia.
