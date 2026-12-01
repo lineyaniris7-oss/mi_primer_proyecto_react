@@ -9,6 +9,8 @@ import {
   FaEye,
   FaEyeSlash,
   FaArrowLeft,
+  FaCircleCheck,
+  FaRegCircle,
 } from "react-icons/fa6";
 
 import InputField from "../components/InputField";
@@ -17,6 +19,12 @@ import {
   solicitarRecuperacionAPI,
   restablecerContrasenaAPI,
 } from "../services/authService";
+
+import {
+  validarPassword,
+  validarConfirmacion,
+  reglasPassword,
+} from "../utils/validaciones";
 
 const RecuperarContrasena = () => {
   const [searchParams] = useSearchParams();
@@ -32,12 +40,29 @@ const RecuperarContrasena = () => {
   const [mensaje, setMensaje] = useState(null);
   const [cargando, setCargando] = useState(false);
 
+  // VALIDACIONES DINÁMICAS DE CONTRASEÑA
+  const requisitos = [
+    ...reglasPassword(nuevaContrasena, "", ""),
+    {
+      texto: "Las contraseñas coinciden",
+      cumple:
+        confirmarContrasena !== "" &&
+        nuevaContrasena === confirmarContrasena,
+    },
+  ];
+
+  const contrasenaValida =
+    validarPassword(nuevaContrasena, "", "") === "";
+
+  const confirmacionValida =
+    validarConfirmacion(
+      nuevaContrasena,
+      confirmarContrasena
+    ) === "";
+
   // SOLICITAR RECUPERACIÓN
   const manejarSolicitud = async (e) => {
     e.preventDefault();
-
-    console.log("1. EL FORMULARIO SÍ SE ESTÁ EJECUTANDO");
-    console.log("2. CORREO INGRESADO:", correo);
 
     setMensaje(null);
 
@@ -52,30 +77,20 @@ const RecuperarContrasena = () => {
     try {
       setCargando(true);
 
-      console.log("3. LLAMANDO AL SERVICIO DE RECUPERACIÓN");
-
-      const respuesta = await solicitarRecuperacionAPI(
-        correo.trim()
-      );
-
-      console.log("5. RESPUESTA RECIBIDA:", respuesta);
+      await solicitarRecuperacionAPI(correo.trim());
 
       setMensaje({
         tipo: "ok",
         texto:
           "Si el correo está registrado, recibirás instrucciones para recuperar tu contraseña.",
       });
-
     } catch (error) {
-      console.error("ERROR AL SOLICITAR RECUPERACIÓN:", error);
-
       setMensaje({
         tipo: "error",
         texto:
           error.message ||
           "No fue posible procesar la solicitud.",
       });
-
     } finally {
       setCargando(false);
     }
@@ -84,8 +99,6 @@ const RecuperarContrasena = () => {
   // RESTABLECER CONTRASEÑA
   const manejarRestablecimiento = async (e) => {
     e.preventDefault();
-
-    console.log("FORMULARIO DE NUEVA CONTRASEÑA EJECUTADO");
 
     setMensaje(null);
 
@@ -97,7 +110,15 @@ const RecuperarContrasena = () => {
       return;
     }
 
-    if (nuevaContrasena !== confirmarContrasena) {
+    if (!contrasenaValida) {
+      setMensaje({
+        tipo: "error",
+        texto: "La contraseña no cumple todos los requisitos.",
+      });
+      return;
+    }
+
+    if (!confirmacionValida) {
       setMensaje({
         tipo: "error",
         texto: "Las contraseñas no coinciden.",
@@ -120,7 +141,6 @@ const RecuperarContrasena = () => {
         texto:
           "¡Tu contraseña fue restablecida correctamente! Ya puedes iniciar sesión.",
       });
-
     } catch (error) {
       console.error("ERROR AL RESTABLECER CONTRASEÑA:", error);
 
@@ -130,7 +150,6 @@ const RecuperarContrasena = () => {
           error.message ||
           "No fue posible restablecer la contraseña.",
       });
-
     } finally {
       setCargando(false);
     }
@@ -139,7 +158,7 @@ const RecuperarContrasena = () => {
   return (
     <main className="relative min-h-[75vh] flex items-center justify-center overflow-hidden bg-[#DCE9DF] px-5 py-14">
 
-      {/* Decoración de fondo */}
+      {/* DECORACIÓN DE FONDO */}
       <div className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-emerald-800/10 blur-3xl" />
       <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
 
@@ -216,6 +235,7 @@ const RecuperarContrasena = () => {
             /* FORMULARIO DE NUEVA CONTRASEÑA */
             <form
               onSubmit={manejarRestablecimiento}
+              noValidate
               className="flex flex-col gap-5"
             >
 
@@ -273,10 +293,29 @@ const RecuperarContrasena = () => {
 
               </InputField>
 
-              <p className="!m-0 text-xs leading-relaxed text-gray-500">
-                Mínimo 10 caracteres, con mayúscula, minúscula,
-                número y carácter especial.
-              </p>
+              {/* LISTA DINÁMICA DE VALIDACIONES */}
+              <ul className="list-none !p-4 !m-0 bg-slate-50 rounded-xl grid gap-2 text-sm">
+
+                {requisitos.map((requisito) => (
+                  <li
+                    key={requisito.texto}
+                    className={`flex items-center gap-2 transition-colors ${
+                      requisito.cumple
+                        ? "text-emerald-700"
+                        : "text-gray-500"
+                    }`}
+                  >
+                    {requisito.cumple ? (
+                      <FaCircleCheck className="shrink-0" />
+                    ) : (
+                      <FaRegCircle className="shrink-0" />
+                    )}
+
+                    {requisito.texto}
+                  </li>
+                ))}
+
+              </ul>
 
               <button
                 type="submit"

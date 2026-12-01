@@ -108,6 +108,8 @@ function ReservasAdmin() {
   const guardarCambios = async (event) => {
     event.preventDefault();
 
+    if (!reservaEditando) return;
+
     try {
       setGuardando(true);
       setError("");
@@ -263,6 +265,12 @@ function ReservasAdmin() {
             cargando={cargando}
             onEditar={abrirEdicion}
             onCancelar={cancelar}
+
+            // El administrador tiene acceso completo.
+            puedeEditarServicio={true}
+            puedeCancelarServicio={true}
+            puedeEditarEvento={true}
+            puedeCancelarEvento={true}
           />
         </div>
       </div>

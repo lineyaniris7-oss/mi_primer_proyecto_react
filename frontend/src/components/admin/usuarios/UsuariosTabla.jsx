@@ -1,9 +1,11 @@
 
 function UsuariosTabla({
   usuarios,
+  roles = [],
   onCambiarEstado,
   onCambiarRol,
   onEliminar,
+  onGestionarPermisos,
   actualizando,
 }) {
   if (usuarios.length === 0) {
@@ -21,16 +23,16 @@ function UsuariosTabla({
   }
 
   return (
-    <div className="w-full">
-      <table className="w-full table-fixed text-left text-xs">
+    <div className="w-full overflow-x-auto">
+      <table className="w-full min-w-[850px] table-fixed text-left text-xs">
         <thead className="bg-emerald-950 text-white">
           <tr>
-            <th className="w-[7%] px-2 py-3 font-semibold">ID</th>
-            <th className="w-[17%] px-2 py-3 font-semibold">Nombre</th>
-            <th className="w-[22%] px-2 py-3 font-semibold">Correo</th>
-            <th className="w-[17%] px-2 py-3 font-semibold">Rol</th>
-            <th className="w-[12%] px-2 py-3 font-semibold">Estado</th>
-            <th className="w-[25%] px-2 py-3 font-semibold">Acciones</th>
+            <th className="w-[6%] px-2 py-3 font-semibold">ID</th>
+            <th className="w-[15%] px-2 py-3 font-semibold">Nombre</th>
+            <th className="w-[21%] px-2 py-3 font-semibold">Correo</th>
+            <th className="w-[15%] px-2 py-3 font-semibold">Rol</th>
+            <th className="w-[11%] px-2 py-3 font-semibold">Estado</th>
+            <th className="w-[32%] px-2 py-3 font-semibold">Acciones</th>
           </tr>
         </thead>
 
@@ -65,9 +67,11 @@ function UsuariosTabla({
                     aria-label={`Cambiar rol de ${usuario.correo}`}
                     className="w-full min-w-0 rounded-lg border border-emerald-100 bg-white px-1 py-1.5 text-[11px] font-medium text-emerald-900 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <option value="Cliente">Cliente</option>
-                    <option value="Empleado">Empleado</option>
-                    <option value="Administrador">Administrador</option>
+                    {roles.map((rol) => (
+                      <option key={rol.id} value={rol.nombre}>
+                        {rol.nombre}
+                      </option>
+                    ))}
                   </select>
                 </td>
 
@@ -91,7 +95,16 @@ function UsuariosTabla({
                 </td>
 
                 <td className="px-2 py-3">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onGestionarPermisos(usuario)}
+                      disabled={procesando}
+                      className="rounded-lg bg-blue-700 px-2 py-1.5 text-[10px] font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Permisos
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => onCambiarEstado(usuario)}

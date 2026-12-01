@@ -19,6 +19,14 @@ ESTADOS_ACTIVOS = ["pendiente", "confirmada"]
 CAPACIDAD_EVENTO = 30
 
 
+# VERIFICAR SI EL USUARIO ES CLIENTE
+def es_cliente(usuario: Usuario) -> bool:
+    return (
+        usuario.rol is not None
+        and usuario.rol.nombre.casefold() == "cliente"
+    )
+
+
 # OBTENER EVENTO BLOQUEADO
 def obtener_evento_bloqueado(db: Session, evento_id: int):
     evento = (
@@ -26,6 +34,7 @@ def obtener_evento_bloqueado(db: Session, evento_id: int):
         .filter(
             Evento.id == evento_id,
             Evento.activo.is_(True),
+            Evento.aprobado.is_(True),
         )
         .with_for_update()
         .first()
@@ -34,7 +43,7 @@ def obtener_evento_bloqueado(db: Session, evento_id: int):
     if not evento:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="El evento no existe o está inactivo.",
+            detail="El evento no existe, está inactivo o no ha sido aprobado.",
         )
 
     return evento
@@ -71,6 +80,7 @@ def consultar_disponibilidad_evento(
         .filter(
             Evento.id == evento_id,
             Evento.activo.is_(True),
+            Evento.aprobado.is_(True),
         )
         .first()
     )
@@ -100,7 +110,11 @@ def crear_reserva_evento(
     datos: ReservaEventoCreate,
     usuario: Usuario,
 ):
-    if not usuario.cliente or not usuario.cliente.activo:
+    if (
+        not es_cliente(usuario)
+        or not usuario.cliente
+        or not usuario.cliente.activo
+    ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No tienes un perfil de cliente activo.",
@@ -167,9 +181,12 @@ def listar_reservas_eventos(
         )
     )
 
-    if usuario.rol.nombre == "Cliente":
+    if es_cliente(usuario):
         if not usuario.cliente or not usuario.cliente.activo:
-            return []
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No tienes un perfil de cliente activo.",
+            )
 
         consulta = consulta.filter(
             ReservaEvento.cliente_id == usuario.cliente.id
@@ -195,7 +212,7 @@ def obtener_reserva_evento(
         .filter(ReservaEvento.id == reserva_id)
     )
 
-    if usuario.rol.nombre == "Cliente":
+    if es_cliente(usuario):
         if not usuario.cliente or not usuario.cliente.activo:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -255,7 +272,8 @@ def cancelar_reserva_evento(
             .first()
         )
 
-        if usuario.rol.nombre == "Cliente":
+        # El cliente solo puede cancelar sus propias reservas.
+        if es_cliente(usuario):
             if (
                 not usuario.cliente
                 or not usuario.cliente.activo
@@ -342,7 +360,8 @@ def actualizar_reserva_evento(
             .first()
         )
 
-        if usuario.rol.nombre == "Cliente":
+        # El cliente solo puede modificar sus propias reservas.
+        if es_cliente(usuario):
             if (
                 not usuario.cliente
                 or not usuario.cliente.activo
@@ -365,6 +384,13 @@ def actualizar_reserva_evento(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Debes enviar al menos un campo para actualizar.",
+            )
+
+        # El cliente solo puede modificar la cantidad de personas.
+        if es_cliente(usuario) and "estado" in cambios:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No puedes modificar el estado de tu reserva.",
             )
 
         nuevas_personas = cambios.get(

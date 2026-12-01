@@ -241,3 +241,36 @@ export const restablecerContrasenaAPI = async (
 
   return datos;
 };
+
+// CONSULTAR LOS PERMISOS EFECTIVOS DEL USUARIO AUTENTICADO
+export const obtenerMisPermisosAPI = async () => {
+  const sesion = obtenerSesion();
+
+  if (!sesion?.access_token) {
+    throw new Error(
+      "Debes iniciar sesión para consultar tus permisos."
+    );
+  }
+
+  const respuesta = await fetch(`${API_URL}/auth/mis-permisos`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${sesion.access_token}`,
+      Accept: "application/json",
+    },
+  });
+
+  if (respuesta.status === 401) {
+    localStorage.removeItem("sesion");
+    sessionStorage.removeItem("sesion");
+
+    throw new Error(
+      "Tu sesión ha expirado. Inicia sesión nuevamente."
+    );
+  }
+
+  return leerRespuesta(
+    respuesta,
+    "No fue posible consultar tus permisos."
+  );
+};

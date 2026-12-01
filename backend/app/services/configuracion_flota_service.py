@@ -1,3 +1,4 @@
+
 from fastapi import HTTPException, status
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -9,15 +10,34 @@ from app.schemas.configuracion_flota import (
 )
 
 
-def obtener_configuracion_flota(db: Session):
+def exigir_administrador(usuario):
+    rol = (
+        usuario.rol.nombre.casefold()
+        if usuario and usuario.rol
+        else ""
+    )
+
+    if rol != "administrador":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo el administrador puede gestionar la configuración de la flota.",
+        )
+
+
+def obtener_configuracion_flota(db: Session, usuario):
+    exigir_administrador(usuario)
+
     return db.query(ConfiguracionFlota).first()
 
 
 def crear_configuracion_flota(
     db: Session,
     datos: ConfiguracionFlotaCreate,
+    usuario,
 ):
-    existente = obtener_configuracion_flota(db)
+    exigir_administrador(usuario)
+
+    existente = db.query(ConfiguracionFlota).first()
 
     if existente:
         raise HTTPException(
@@ -44,8 +64,11 @@ def crear_configuracion_flota(
 def actualizar_configuracion_flota(
     db: Session,
     datos: ConfiguracionFlotaActualizar,
+    usuario,
 ):
-    configuracion = obtener_configuracion_flota(db)
+    exigir_administrador(usuario)
+
+    configuracion = db.query(ConfiguracionFlota).first()
 
     if not configuracion:
         raise HTTPException(

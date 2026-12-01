@@ -3,6 +3,8 @@ function EmpleadosTabla({
   empleados,
   cargando,
   onDesactivar,
+  puedeActualizar = false,
+  busqueda = "",
 }) {
   if (cargando) {
     return (
@@ -36,11 +38,15 @@ function EmpleadosTabla({
         </div>
 
         <h3 className="font-bold text-emerald-950">
-          No hay empleados registrados
+          {busqueda.trim()
+            ? "No se encontraron empleados"
+            : "No hay empleados registrados"}
         </h3>
 
         <p className="mt-2 text-sm text-gray-500">
-          Cuando registres empleados, aparecerán aquí.
+          {busqueda.trim()
+            ? "Intenta buscar con otro nombre o correo electrónico."
+            : "Los usuarios con el rol Empleado aparecerán aquí."}
         </p>
       </div>
     );
@@ -70,7 +76,7 @@ function EmpleadosTabla({
                 </td>
 
                 <td className="px-6 py-5 font-medium text-emerald-950">
-                  {empleado.correo}
+                  {empleado.correo || empleado.email || "Sin correo"}
                 </td>
 
                 <td className="px-6 py-5">
@@ -93,14 +99,28 @@ function EmpleadosTabla({
                 </td>
 
                 <td className="px-6 py-5 text-center">
-                  {empleado.activo && (
+                  {empleado.activo ? (
                     <button
                       type="button"
+                      disabled={!puedeActualizar}
                       onClick={() => onDesactivar(empleado.id)}
-                      className="rounded-xl border border-red-100 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+                      title={
+                        puedeActualizar
+                          ? "Desactivar empleado"
+                          : "No tienes permiso para hacer esto."
+                      }
+                      className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                        puedeActualizar
+                          ? "border-red-100 bg-red-50 text-red-700 hover:bg-red-100"
+                          : "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400"
+                      }`}
                     >
                       Desactivar
                     </button>
+                  ) : (
+                    <span className="text-xs text-gray-400">
+                      Sin acciones disponibles
+                    </span>
                   )}
                 </td>
               </tr>

@@ -18,6 +18,15 @@ from app.schemas.reserva import ReservaCreate, ReservaActualizar
 ESTADOS_ACTIVOS = ["pendiente", "confirmada"]
 
 
+def es_cliente(usuario: Usuario):
+    rol = (
+        usuario.rol.nombre.casefold()
+        if usuario and usuario.rol
+        else ""
+    )
+    return rol == "cliente"
+
+
 def obtener_flota_bloqueada(db: Session):
     configuracion = (
         db.query(ConfiguracionFlota)
@@ -184,7 +193,7 @@ def consulta_reservas_con_relaciones(db: Session):
 def listar_reservas(db: Session, usuario: Usuario):
     consulta = consulta_reservas_con_relaciones(db)
 
-    if usuario.rol.nombre == "Cliente":
+    if es_cliente(usuario):
         if not usuario.cliente or not usuario.cliente.activo:
             return []
 
@@ -201,7 +210,7 @@ def obtener_reserva(db: Session, reserva_id: int, usuario: Usuario):
         Reserva.id == reserva_id
     )
 
-    if usuario.rol.nombre == "Cliente":
+    if es_cliente(usuario):
         if not usuario.cliente or not usuario.cliente.activo:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -241,7 +250,7 @@ def cancelar_reserva(db: Session, reserva_id: int, usuario: Usuario):
                 detail="Reserva no encontrada.",
             )
 
-        if usuario.rol.nombre == "Cliente":
+        if es_cliente(usuario):
             if (
                 not usuario.cliente
                 or not usuario.cliente.activo
@@ -309,7 +318,7 @@ def actualizar_reserva(
                 detail="Reserva no encontrada.",
             )
 
-        if usuario.rol.nombre == "Cliente":
+        if es_cliente(usuario):
             if (
                 not usuario.cliente
                 or not usuario.cliente.activo
@@ -332,6 +341,14 @@ def actualizar_reserva(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Debes enviar al menos un campo para actualizar.",
+            )
+
+        # Un cliente no puede confirmar ni cambiar el estado
+        # de una reserva por su cuenta.
+        if es_cliente(usuario) and "estado" in cambios:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Solo el personal autorizado puede cambiar el estado de una reserva.",
             )
 
         nueva_fecha = cambios.get(

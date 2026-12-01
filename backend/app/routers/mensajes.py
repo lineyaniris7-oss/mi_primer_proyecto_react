@@ -10,7 +10,10 @@ from app.schemas.mensaje import (
     RespuestaCreate,
 )
 from app.services import mensaje_service
-from app.services.seguridad import obtener_usuario_actual
+from app.services.seguridad import (
+    exigir_permiso,
+    obtener_usuario_actual,
+)
 
 
 router = APIRouter(
@@ -78,7 +81,9 @@ def responder_mensaje(
     mensaje_id: int,
     datos: RespuestaCreate,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(obtener_usuario_actual),
+    usuario: Usuario = Depends(
+        exigir_permiso("mensajes", "responder")
+    ),
 ):
     return mensaje_service.responder_mensaje(
         db,
@@ -89,13 +94,13 @@ def responder_mensaje(
 
 
 # ELIMINAR MENSAJE (SOLO ADMINISTRADOR)
-@router.delete(
-    "/{mensaje_id}",
-)
+@router.delete("/{mensaje_id}")
 def eliminar_mensaje(
     mensaje_id: int,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(obtener_usuario_actual),
+    usuario: Usuario = Depends(
+        exigir_permiso("mensajes", "eliminar")
+    ),
 ):
     return mensaje_service.eliminar_mensaje(
         db,
@@ -113,7 +118,9 @@ def eliminar_respuesta(
     mensaje_id: int,
     respuesta_id: int,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(obtener_usuario_actual),
+    usuario: Usuario = Depends(
+        exigir_permiso("mensajes", "eliminar")
+    ),
 ):
     return mensaje_service.eliminar_respuesta(
         db,

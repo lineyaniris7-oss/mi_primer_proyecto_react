@@ -51,31 +51,49 @@ try:
     if not empleado:
         raise ValueError("No existe el rol Empleado.")
 
-    # ADMINISTRADOR: control total de eventos y reservas.
+    # ==========================================
+    # ADMINISTRADOR
+    # ==========================================
+
+    # Control total de eventos.
     asignar_permisos(
-        db,
-        administrador,
-        "eventos",
-        ACCIONES
+        db, administrador, "eventos", ACCIONES
     )
 
+    # Control total de reservas de eventos.
     asignar_permisos(
-        db,
-        administrador,
-        "reservas_eventos",
-        ACCIONES
+        db, administrador, "reservas_eventos", ACCIONES
     )
 
-    # ADMINISTRADOR: gestión de usuarios.
-    # No se incluye crear porque el registro es público.
+    # Gestión de usuarios.
     asignar_permisos(
         db,
         administrador,
         "usuarios",
-        ["leer", "actualizar", "eliminar"]
+        ["crear", "leer", "actualizar", "eliminar"]
     )
 
-    # EMPLEADO: puede crear y consultar eventos.
+    # Gestión de roles.
+    asignar_permisos(
+        db,
+        administrador,
+        "roles",
+        ["crear", "leer", "actualizar"]
+    )
+
+    # Gestión de permisos.
+    asignar_permisos(
+        db,
+        administrador,
+        "permisos",
+        ["crear", "leer"]
+    )
+
+    # ==========================================
+    # EMPLEADO
+    # ==========================================
+
+    # Puede crear y consultar eventos.
     asignar_permisos(
         db,
         empleado,
@@ -83,7 +101,7 @@ try:
         ["crear", "leer"]
     )
 
-    # EMPLEADO: puede gestionar reservas de eventos.
+    # Puede gestionar reservas de eventos.
     asignar_permisos(
         db,
         empleado,
@@ -91,7 +109,11 @@ try:
         ["crear", "leer", "actualizar"]
     )
 
-    # CLIENTE: puede crear y consultar sus reservas.
+    # ==========================================
+    # CLIENTE
+    # ==========================================
+
+    # Puede crear y consultar sus reservas.
     if cliente:
         asignar_permisos(
             db,
@@ -101,6 +123,10 @@ try:
         )
     else:
         print("No se encontró el rol Cliente.")
+
+    # ==========================================
+    # GUARDAR CAMBIOS
+    # ==========================================
 
     db.commit()
 

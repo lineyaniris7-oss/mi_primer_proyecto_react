@@ -130,6 +130,8 @@ class EventoOut(BaseModel):
     recomendaciones: str | None
     capacidad: int
     activo: bool
+    creador_id: int | None
+    aprobado: bool
     imagenes: list[str] = Field(default_factory=list)
 
     @field_validator("imagenes", mode="before")

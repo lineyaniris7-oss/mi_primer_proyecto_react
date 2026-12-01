@@ -6,6 +6,8 @@ import {
   crearEventoAPI,
 } from "../../services/eventoService";
 
+import { obtenerMisPermisosAPI } from "../../services/authService";
+
 import EventoFormulario from "../admin/eventos/EventoFormulario";
 import EventosTabla from "../admin/eventos/EventosTabla";
 
@@ -65,9 +67,59 @@ function EventosEmpleado() {
 
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  const [permisosCargados, setPermisosCargados] = useState(false);
+  const [permisos, setPermisos] = useState([]);
 
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
+
+  // COMPROBAR PERMISOS EFECTIVOS
+  const puedeLeer = permisos.some(
+    (permiso) =>
+      permiso.modulo === "eventos" &&
+      permiso.accion === "leer" &&
+      permiso.permitido === true
+  );
+
+  const puedeCrear = permisos.some(
+    (permiso) =>
+      permiso.modulo === "eventos" &&
+      permiso.accion === "crear" &&
+      permiso.permitido === true
+  );
+
+  // CONSULTAR PERMISOS AL BACKEND
+  useEffect(() => {
+    let activo = true;
+
+    const consultarPermisos = async () => {
+      try {
+        const datos = await obtenerMisPermisosAPI();
+
+        if (activo) {
+          setPermisos(Array.isArray(datos) ? datos : []);
+          setError("");
+          setPermisosCargados(true);
+        }
+      } catch (error) {
+        if (activo) {
+          setPermisos([]);
+          setError(error.message);
+          setPermisosCargados(true);
+        }
+      }
+    };
+
+    consultarPermisos();
+
+    // ACTUALIZAR PERMISOS CADA 10 SEGUNDOS
+    const intervalo = setInterval(consultarPermisos, 10000);
+
+    return () => {
+      activo = false;
+      clearInterval(intervalo);
+    };
+  }, []);
 
   // CARGAR EVENTOS
   const cargarEventos = async () => {
@@ -84,12 +136,39 @@ function EventosEmpleado() {
     }
   };
 
+  // CONSULTAR EVENTOS SOLAMENTE SI TIENE PERMISO DE LECTURA
   useEffect(() => {
-    cargarEventos();
-  }, []);
+    if (!permisosCargados) return;
+
+    if (puedeLeer) {
+      cargarEventos();
+    } else {
+      setEventos([]);
+      setCargando(false);
+    }
+  }, [permisosCargados, puedeLeer]);
+
+  // ABRIR FORMULARIO DE CREACIÓN
+  const abrirFormulario = () => {
+    if (!puedeCrear) {
+      setMensaje("");
+      setError("No tienes permiso para hacer esto.");
+      return;
+    }
+
+    setError("");
+    setMensaje("");
+    setModalAbierto(true);
+  };
 
   // CREAR EVENTO
   const guardarEvento = async (datos) => {
+    if (!puedeCrear) {
+      setError("No tienes permiso para hacer esto.");
+      setModalAbierto(false);
+      return;
+    }
+
     try {
       setGuardando(true);
       setError("");
@@ -97,7 +176,9 @@ function EventosEmpleado() {
 
       await crearEventoAPI(datos);
 
-      await cargarEventos();
+      if (puedeLeer) {
+        await cargarEventos();
+      }
 
       setModalAbierto(false);
       setMensaje("Evento creado y enviado correctamente.");
@@ -136,16 +217,28 @@ function EventosEmpleado() {
 
             <button
               type="button"
-              onClick={() => {
-                setError("");
-                setMensaje("");
-                setModalAbierto(true);
-              }}
-              className="mt-6 inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-amber-50"
+              onClick={abrirFormulario}
+              disabled={!permisosCargados || !puedeCrear}
+              title={
+                !puedeCrear
+                  ? "No tienes permiso para hacer esto."
+                  : "Crear un nuevo evento"
+              }
+              className={`mt-6 inline-flex items-center gap-3 rounded-xl px-5 py-3 text-sm font-bold shadow-sm transition ${
+                permisosCargados && puedeCrear
+                  ? "bg-white text-emerald-950 hover:-translate-y-0.5 hover:bg-amber-50"
+                  : "cursor-not-allowed bg-gray-200 text-gray-500"
+              }`}
             >
               <Icono nombre="agregar" size={19} />
               Crear nuevo evento
             </button>
+
+            {permisosCargados && !puedeCrear && (
+              <p className="mt-3 text-sm font-medium text-amber-200">
+                No tienes permiso para hacer esto.
+              </p>
+            )}
           </div>
 
           <div className="relative hidden h-36 w-36 shrink-0 items-center justify-center rounded-[32px] border border-amber-200/20 bg-white/10 text-amber-300 shadow-inner sm:flex">
@@ -201,18 +294,20 @@ function EventosEmpleado() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl bg-[#F8FAF8] px-4 py-3">
-            <Icono
-              nombre="calendario"
-              size={18}
-              className="text-emerald-700"
-            />
+          {puedeLeer && (
+            <div className="flex items-center gap-2 rounded-xl bg-[#F8FAF8] px-4 py-3">
+              <Icono
+                nombre="calendario"
+                size={18}
+                className="text-emerald-700"
+              />
 
-            <span className="text-sm text-gray-600">
-              {eventos.length}{" "}
-              {eventos.length === 1 ? "evento" : "eventos"} registrados
-            </span>
-          </div>
+              <span className="text-sm text-gray-600">
+                {eventos.length}{" "}
+                {eventos.length === 1 ? "evento" : "eventos"} registrados
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -257,28 +352,51 @@ function EventosEmpleado() {
         </div>
       )}
 
-      {/* TABLA */}
-      <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-white shadow-sm">
-        <div className="border-b border-gray-100 px-5 py-5 sm:px-7">
-          <h3 className="font-bold text-gray-800">
-            Listado de eventos
-          </h3>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Información de los eventos registrados en Azyra.
+      {/* TABLA O AVISO DE PERMISOS */}
+      {!permisosCargados ? (
+        <div className="rounded-3xl border border-emerald-100 bg-white p-12 text-center shadow-sm">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-800" />
+          <p className="text-sm font-medium text-emerald-800">
+            Verificando permisos...
           </p>
         </div>
+      ) : puedeLeer ? (
+        <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-white shadow-sm">
+          <div className="border-b border-gray-100 px-5 py-5 sm:px-7">
+            <h3 className="font-bold text-gray-800">
+              Listado de eventos
+            </h3>
 
-        <div className="p-4 sm:p-6">
-          <EventosTabla
-            eventos={eventos}
-            cargando={cargando}
-          />
+            <p className="mt-1 text-sm text-gray-500">
+              Información de los eventos registrados en Azyra.
+            </p>
+          </div>
+
+          <div className="p-4 sm:p-6">
+            <EventosTabla
+              eventos={eventos}
+              cargando={cargando}
+            />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="rounded-[24px] border border-amber-200 bg-amber-50 p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+            <Icono nombre="calendario" size={28} />
+          </div>
+
+          <h3 className="mt-4 text-lg font-bold text-emerald-950">
+            Acceso restringido
+          </h3>
+
+          <p className="mt-2 text-sm text-gray-600">
+            No tienes permiso para consultar los eventos.
+          </p>
+        </div>
+      )}
 
       {/* FORMULARIO */}
-      {modalAbierto && (
+      {modalAbierto && puedeCrear && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-emerald-950/60 p-3 backdrop-blur-sm sm:p-5">
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[24px] shadow-2xl">
             <EventoFormulario

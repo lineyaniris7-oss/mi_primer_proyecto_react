@@ -10,7 +10,10 @@ from app.schemas.servicio import (
 )
 from app.services import servicio_service
 from app.services import almacenamiento_service
-from app.services.seguridad import exigir_permiso
+from app.services.seguridad import (
+    exigir_permiso,
+    obtener_usuario_actual,
+)
 
 
 router = APIRouter(
@@ -143,5 +146,8 @@ def actualizar_servicio(
 def eliminar_servicio(
     servicio_id: int,
     db: Session = Depends(get_db),
+    usuario=Depends(obtener_usuario_actual),
 ):
-    return servicio_service.eliminar_servicio(db, servicio_id)
+    return servicio_service.eliminar_servicio(
+        db, servicio_id, usuario
+    )

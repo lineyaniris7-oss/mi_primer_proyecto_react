@@ -13,35 +13,35 @@ function ReservaFormulario({
     : reserva.fecha_reserva;
 
   const campoClase =
-    "w-full rounded-xl border border-emerald-100 bg-white px-4 py-3 text-sm text-emerald-950 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
+    "w-full rounded-lg border border-emerald-100 bg-white px-3 py-2 text-sm text-emerald-950 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
 
   const etiquetaClase =
-    "mb-2 block text-sm font-semibold text-emerald-950";
+    "mb-1 block text-sm font-semibold text-emerald-950";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-emerald-950/60 p-3 backdrop-blur-sm sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-emerald-950/60 p-3 backdrop-blur-sm">
       <form
         onSubmit={onGuardar}
-        className="relative w-full max-w-md space-y-5 overflow-hidden rounded-3xl border border-emerald-100 bg-white p-5 shadow-2xl sm:p-6"
+        className="relative w-full max-w-sm space-y-3 overflow-hidden rounded-2xl border border-emerald-100 bg-white p-4 shadow-2xl"
       >
         {/* ENCABEZADO */}
-        <div className="relative -mx-5 -mt-5 overflow-hidden bg-emerald-950 p-6 text-white sm:-mx-6 sm:-mt-6">
-          <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full border-[18px] border-amber-400/10" />
+        <div className="relative -mx-4 -mt-4 overflow-hidden bg-emerald-950 px-5 py-4 text-white">
+          <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full border-[16px] border-amber-400/10" />
 
           <div className="relative z-10">
-            <span className="mb-3 inline-block rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
+            <span className="mb-2 inline-block rounded-full bg-amber-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
               Administración
             </span>
 
-            <h3 className="text-xl font-bold">
+            <h3 className="text-lg font-bold">
               Editar reserva #{reserva.id}
             </h3>
 
-            <p className="mt-1 text-sm text-emerald-100">
+            <p className="mt-1 text-xs text-emerald-100">
               Modifica la información de esta reserva.
             </p>
 
-            <div className="mt-4 h-1 w-14 rounded-full bg-amber-400" />
+            <div className="mt-3 h-1 w-12 rounded-full bg-amber-400" />
           </div>
         </div>
 
@@ -59,7 +59,7 @@ function ReservaFormulario({
               className={`${campoClase} cursor-not-allowed bg-[#DCE9DF] text-gray-600`}
             />
 
-            <p className="mt-2 text-xs leading-relaxed text-gray-500">
+            <p className="mt-1 text-[11px] text-gray-500">
               La fecha del evento es establecida por el administrador.
             </p>
           </div>
@@ -119,12 +119,12 @@ function ReservaFormulario({
         </div>
 
         {/* BOTONES */}
-        <div className="flex flex-wrap justify-end gap-3 border-t border-emerald-100 pt-5">
+        <div className="flex justify-end gap-2 border-t border-emerald-100 pt-3">
           <button
             type="button"
             onClick={onCerrar}
             disabled={guardando}
-            className="rounded-xl border border-emerald-200 px-4 py-2.5 text-sm font-semibold text-emerald-900 transition hover:bg-[#DCE9DF] disabled:opacity-50"
+            className="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-[#DCE9DF] disabled:opacity-50"
           >
             Cerrar
           </button>
@@ -132,7 +132,7 @@ function ReservaFormulario({
           <button
             type="submit"
             disabled={guardando}
-            className="rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {guardando ? "Guardando..." : "Guardar cambios"}
           </button>

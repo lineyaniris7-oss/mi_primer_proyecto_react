@@ -13,6 +13,8 @@ import {
   cancelarReservaEventoAPI,
 } from "../../services/reservaEventoService";
 
+import { obtenerMisPermisosAPI } from "../../services/authService";
+
 import ReservasTabla from "../admin/reservas/ReservasTabla";
 import ReservaFormulario from "../admin/reservas/ReservaFormulario";
 
@@ -106,22 +108,96 @@ function ReservasEmpleado() {
   const [reservas, setReservas] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [cargando, setCargando] = useState(true);
+  const [cargandoPermisos, setCargandoPermisos] = useState(true);
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [avisoPermiso, setAvisoPermiso] = useState("");
   const [reservaEditando, setReservaEditando] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  const [permisos, setPermisos] = useState([]);
 
-  // Cargar reservas de servicios y eventos
+  // Consultar permisos efectivos
+  const cargarPermisos = async () => {
+    try {
+      const datos = await obtenerMisPermisosAPI();
+      setPermisos(Array.isArray(datos) ? datos : []);
+      setError("");
+    } catch (error) {
+      setPermisos([]);
+      setError(error.message);
+    } finally {
+      setCargandoPermisos(false);
+    }
+  };
+
+  useEffect(() => {
+    cargarPermisos();
+
+    const intervalo = setInterval(() => {
+      cargarPermisos();
+    }, 10000);
+
+    return () => clearInterval(intervalo);
+  }, []);
+
+  // Comprobar permisos efectivos
+  const tienePermiso = (modulo, accion) => {
+    return permisos.some(
+      (permiso) =>
+        permiso.modulo === modulo &&
+        permiso.accion === accion &&
+        permiso.permitido === true
+    );
+  };
+
+  const puedeLeerServicios = tienePermiso("reservas", "leer");
+  const puedeActualizarServicios = tienePermiso("reservas", "actualizar");
+  const puedeCancelarServicios = tienePermiso("reservas", "cancelar");
+
+  const puedeLeerEventos = tienePermiso("reservas_eventos", "leer");
+  const puedeActualizarEventos = tienePermiso("reservas_eventos", "actualizar");
+  const puedeCancelarEventos = tienePermiso("reservas_eventos", "cancelar");
+
+  const puedeLeerAlguna =
+    puedeLeerServicios || puedeLeerEventos;
+
+  // Cargar únicamente los tipos de reservas autorizados
   const cargarReservas = async () => {
+    if (cargandoPermisos) return;
+
+    if (!puedeLeerAlguna) {
+      setReservas([]);
+      setCargando(false);
+      return;
+    }
+
     try {
       setCargando(true);
       setError("");
 
-      const [reservasServicios, reservasEventos] =
-        await Promise.all([
-          listarReservasAPI(),
-          listarReservasEventosAPI(),
-        ]);
+      const solicitudes = await Promise.allSettled([
+        puedeLeerServicios
+          ? listarReservasAPI()
+          : Promise.resolve([]),
+
+        puedeLeerEventos
+          ? listarReservasEventosAPI()
+          : Promise.resolve([]),
+      ]);
+
+      const errores = solicitudes
+        .filter((resultado) => resultado.status === "rejected")
+        .map((resultado) => resultado.reason?.message);
+
+      const reservasServicios =
+        solicitudes[0].status === "fulfilled"
+          ? solicitudes[0].value
+          : [];
+
+      const reservasEventos =
+        solicitudes[1].status === "fulfilled"
+          ? solicitudes[1].value
+          : [];
 
       const servicios = reservasServicios.map((reserva) => ({
         ...reserva,
@@ -139,16 +215,49 @@ function ReservasEmpleado() {
       ].sort((a, b) => b.id - a.id);
 
       setReservas(todasLasReservas);
+
+      if (errores.length > 0) {
+        setError(errores.join(" "));
+      }
     } catch (error) {
       setError(error.message);
+      setReservas([]);
     } finally {
       setCargando(false);
     }
   };
 
+  // Recargar cuando cambien los permisos de lectura
   useEffect(() => {
-    cargarReservas();
-  }, []);
+    if (!cargandoPermisos) {
+      cargarReservas();
+    }
+  }, [
+    cargandoPermisos,
+    puedeLeerServicios,
+    puedeLeerEventos,
+  ]);
+
+  // Cerrar formulario si se pierde el permiso de lectura o actualización
+  useEffect(() => {
+    if (!reservaEditando) return;
+
+    const puedeActualizar = reservaEditando.tipo === "evento"
+      ? puedeLeerEventos && puedeActualizarEventos
+      : puedeLeerServicios && puedeActualizarServicios;
+
+    if (!puedeActualizar) {
+      setReservaEditando(null);
+      setAvisoPermiso("No tienes permiso para hacer esto.");
+    }
+  }, [
+    permisos,
+    reservaEditando,
+    puedeLeerServicios,
+    puedeActualizarServicios,
+    puedeLeerEventos,
+    puedeActualizarEventos,
+  ]);
 
   // Buscar reservas por cualquier dato
   const reservasFiltradas = reservas.filter((reserva) => {
@@ -172,6 +281,16 @@ function ReservasEmpleado() {
 
   // Abrir edición
   const abrirEdicion = (reserva) => {
+    const autorizado = reserva.tipo === "evento"
+      ? puedeLeerEventos && puedeActualizarEventos
+      : puedeLeerServicios && puedeActualizarServicios;
+
+    if (!autorizado) {
+      setAvisoPermiso("No tienes permiso para hacer esto.");
+      return;
+    }
+
+    setAvisoPermiso("");
     setReservaEditando({ ...reserva });
     setMensaje("");
     setError("");
@@ -179,20 +298,37 @@ function ReservasEmpleado() {
 
   // Cambiar campos
   const cambiarCampo = (campo, valor) => {
-    setReservaEditando((actual) => ({
-      ...actual,
-      [campo]: valor,
-    }));
+    setReservaEditando((actual) => {
+      if (!actual) return actual;
+
+      return {
+        ...actual,
+        [campo]: valor,
+      };
+    });
   };
 
   // Guardar cambios
   const guardarCambios = async (event) => {
     event.preventDefault();
 
+    if (!reservaEditando) return;
+
+    const autorizado = reservaEditando.tipo === "evento"
+      ? puedeLeerEventos && puedeActualizarEventos
+      : puedeLeerServicios && puedeActualizarServicios;
+
+    if (!autorizado) {
+      setReservaEditando(null);
+      setAvisoPermiso("No tienes permiso para hacer esto.");
+      return;
+    }
+
     try {
       setGuardando(true);
       setError("");
       setMensaje("");
+      setAvisoPermiso("");
 
       const esEvento = reservaEditando.tipo === "evento";
 
@@ -222,6 +358,15 @@ function ReservasEmpleado() {
 
   // Cancelar reserva
   const cancelar = async (reserva) => {
+    const autorizado = reserva.tipo === "evento"
+      ? puedeLeerEventos && puedeCancelarEventos
+      : puedeLeerServicios && puedeCancelarServicios;
+
+    if (!autorizado) {
+      setAvisoPermiso("No tienes permiso para hacer esto.");
+      return;
+    }
+
     const confirmar = window.confirm(
       "¿Estás segura de que deseas cancelar esta reserva?"
     );
@@ -231,6 +376,7 @@ function ReservasEmpleado() {
     try {
       setError("");
       setMensaje("");
+      setAvisoPermiso("");
 
       if (reserva.tipo === "evento") {
         await cancelarReservaEventoAPI(reserva.id);
@@ -253,6 +399,17 @@ function ReservasEmpleado() {
   const totalEventos = reservas.filter(
     (reserva) => reserva.tipo === "evento"
   ).length;
+
+  if (cargandoPermisos) {
+    return (
+      <section className="flex flex-col items-center justify-center gap-3 py-16">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-700" />
+        <p className="text-sm font-medium text-emerald-900">
+          Consultando permisos...
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section className="space-y-7 pb-8">
@@ -283,7 +440,8 @@ function ReservasEmpleado() {
             <button
               type="button"
               onClick={cargarReservas}
-              disabled={cargando}
+              disabled={cargando || !puedeLeerAlguna}
+              title={!puedeLeerAlguna ? "No tienes permiso para hacer esto." : ""}
               className="mt-6 inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Icono nombre="actualizar" size={18} />
@@ -306,6 +464,28 @@ function ReservasEmpleado() {
           <span>Organiza. Gestiona. Conecta.</span>
         </div>
       </div>
+
+      {/* AVISO DE PERMISOS */}
+      {!puedeLeerAlguna && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          <Icono nombre="error" size={21} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">
+              No tienes permiso para hacer esto.
+            </p>
+            <p className="mt-1 text-sm">
+              No tienes autorización para consultar reservas de servicios ni de eventos.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {avisoPermiso && (
+        <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">
+          <Icono nombre="error" size={21} className="mt-0.5 shrink-0" />
+          <p className="text-sm font-semibold">{avisoPermiso}</p>
+        </div>
+      )}
 
       {/* INDICADORES */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -426,7 +606,9 @@ function ReservasEmpleado() {
           <div className="mt-5 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">
             <Icono nombre="error" size={21} className="mt-0.5 shrink-0" />
             <div>
-              <p className="font-semibold">No fue posible completar la operación</p>
+              <p className="font-semibold">
+                No fue posible completar la operación
+              </p>
               <p className="mt-1 text-sm">{error}</p>
             </div>
           </div>
@@ -449,6 +631,10 @@ function ReservasEmpleado() {
             cargando={cargando}
             onEditar={abrirEdicion}
             onCancelar={cancelar}
+            puedeEditarServicio={puedeLeerServicios && puedeActualizarServicios}
+            puedeCancelarServicio={puedeLeerServicios && puedeCancelarServicios}
+            puedeEditarEvento={puedeLeerEventos && puedeActualizarEventos}
+            puedeCancelarEvento={puedeLeerEventos && puedeCancelarEventos}
           />
         </div>
       </div>

@@ -50,6 +50,12 @@ class Permiso(Base):
         back_populates="permisos",
     )
 
+    asignaciones_usuarios = relationship(
+        "UsuarioPermiso",
+        back_populates="permiso",
+        cascade="all, delete-orphan",
+    )
+
     __table_args__ = (
         UniqueConstraint("modulo", "accion"),
     )
@@ -87,10 +93,22 @@ class Usuario(Base):
 
     rol = relationship("Rol", back_populates="usuarios")
 
+    permisos_personalizados = relationship(
+        "UsuarioPermiso",
+        back_populates="usuario",
+        cascade="all, delete-orphan",
+    )
+
     cliente = relationship(
         "Cliente",
         back_populates="usuario",
         uselist=False,
+    )
+
+    eventos_creados = relationship(
+        "Evento",
+        back_populates="creador",
+        foreign_keys="Evento.creador_id",
     )
 
     mensajes_enviados = relationship(
@@ -103,6 +121,50 @@ class Usuario(Base):
         "RespuestaMensaje",
         back_populates="autor",
         foreign_keys="RespuestaMensaje.autor_id",
+    )
+
+
+# TABLA: usuarios_permisos
+class UsuarioPermiso(Base):
+    __tablename__ = "usuarios_permisos"
+
+    id = Column(Integer, primary_key=True)
+
+    usuario_id = Column(
+        Integer,
+        ForeignKey("usuarios.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    permiso_id = Column(
+        Integer,
+        ForeignKey("permisos.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    permitido = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+    )
+
+    usuario = relationship(
+        "Usuario",
+        back_populates="permisos_personalizados",
+    )
+
+    permiso = relationship(
+        "Permiso",
+        back_populates="asignaciones_usuarios",
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "usuario_id",
+            "permiso_id",
+            name="uq_usuario_permiso",
+        ),
     )
 
 
@@ -190,6 +252,25 @@ class Evento(Base):
     )
 
     activo = Column(Boolean, nullable=False, default=True)
+
+    creador_id = Column(
+        Integer,
+        ForeignKey("usuarios.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    aprobado = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+    )
+
+    creador = relationship(
+        "Usuario",
+        back_populates="eventos_creados",
+        foreign_keys=[creador_id],
+    )
 
     reservas = relationship(
         "ReservaEvento",
@@ -357,7 +438,7 @@ class TokenRecuperacion(Base):
     )
 
     creado_en = Column(
-        DateTime(timezone=True),
+        DateTime,
         server_default=func.now(),
         nullable=False,
     )

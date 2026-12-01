@@ -29,26 +29,21 @@ router = APIRouter(
 def autorizar_cancelacion(
     usuario: Usuario = Depends(obtener_usuario_actual),
 ):
-    # Los clientes pueden cancelar sus propias reservas.
-    if usuario.rol.nombre == "Cliente":
-        return usuario
-
-    # Empleados y administradores necesitan permiso.
-    tiene_permiso = any(
-        permiso.modulo == "reservas_eventos"
-        and permiso.accion == "actualizar"
-        for permiso in usuario.rol.permisos
+    rol = (
+        usuario.rol.nombre.casefold()
+        if usuario and usuario.rol
+        else ""
     )
 
-    if tiene_permiso:
+    # Los clientes pueden solicitar cancelar sus propias reservas.
+    if rol == "cliente":
         return usuario
 
-    from fastapi import HTTPException
+    # Empleados y administradores necesitan el permiso efectivo
+    # de cancelar, incluyendo los permisos personalizados.
+    exigir_permiso("reservas_eventos", "cancelar")(usuario)
 
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail="No tienes permiso para cancelar reservas de eventos.",
-    )
+    return usuario
 
 
 # ==========================================

@@ -15,6 +15,7 @@ from app.routers import (
     eventos,
     reservas_eventos,
     mensajes,
+    roles,
 )
 
 
@@ -54,6 +55,7 @@ app.include_router(empleados.router)
 app.include_router(usuarios.router)
 app.include_router(configuracion_flota.router)
 app.include_router(mensajes.router)
+app.include_router(roles.router)
 
 
 # RUTA PRINCIPAL

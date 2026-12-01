@@ -6,6 +6,10 @@ function ReservasTabla({
   cargando,
   onEditar,
   onCancelar,
+  puedeEditarServicio = false,
+  puedeCancelarServicio = false,
+  puedeEditarEvento = false,
+  puedeCancelarEvento = false,
 }) {
   const [filtroEstado, setFiltroEstado] = useState("todas");
   const [filtroTipo, setFiltroTipo] = useState("todas");
@@ -188,6 +192,14 @@ function ReservasTabla({
                   const clave = `${reserva.tipo}-${reserva.id}`;
                   const esEvento = reserva.tipo === "evento";
 
+                  const puedeEditar = esEvento
+                    ? puedeEditarEvento
+                    : puedeEditarServicio;
+
+                  const puedeCancelar = esEvento
+                    ? puedeCancelarEvento
+                    : puedeCancelarServicio;
+
                   const nombreCliente = esEvento
                     ? `${reserva.nombre_cliente || ""} ${
                         reserva.apellido_cliente || ""
@@ -263,7 +275,14 @@ function ReservasTabla({
                           <button
                             type="button"
                             onClick={() => onEditar(reserva)}
-                            disabled={estaCancelada}
+                            disabled={estaCancelada || !puedeEditar}
+                            title={
+                              !puedeEditar
+                                ? "No tienes permiso para hacer esto."
+                                : estaCancelada
+                                  ? "Esta reserva está cancelada."
+                                  : "Editar reserva"
+                            }
                             className="rounded-lg bg-amber-400 px-2 py-1.5 text-[10px] font-bold text-emerald-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Editar
@@ -275,7 +294,15 @@ function ReservasTabla({
                               onClick={() =>
                                 manejarCancelacion(reserva)
                               }
-                              disabled={cancelandoId === clave}
+                              disabled={
+                                cancelandoId === clave ||
+                                !puedeCancelar
+                              }
+                              title={
+                                !puedeCancelar
+                                  ? "No tienes permiso para hacer esto."
+                                  : "Cancelar reserva"
+                              }
                               className="rounded-lg bg-red-600 px-2 py-1.5 text-[10px] font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {cancelandoId === clave

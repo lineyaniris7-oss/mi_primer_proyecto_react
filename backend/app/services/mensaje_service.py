@@ -12,9 +12,18 @@ from app.schemas.mensaje import (
     MensajeCreate,
     RespuestaCreate,
 )
+from app.services.seguridad import exigir_permiso
 
 
-ROLES_PERSONAL = ["Administrador", "Empleado"]
+ROLES_PERSONAL = ["administrador", "empleado"]
+
+
+# OBTENER ROL NORMALIZADO
+def obtener_rol(usuario: Usuario):
+    if not usuario or not usuario.rol:
+        return ""
+
+    return usuario.rol.nombre.strip().casefold()
 
 
 # CONSULTA CON RELACIONES
@@ -29,7 +38,7 @@ def consulta_mensajes_con_relaciones(db: Session):
 
 # VERIFICAR PERSONAL AUTORIZADO
 def verificar_personal(usuario: Usuario):
-    if usuario.rol.nombre not in ROLES_PERSONAL:
+    if obtener_rol(usuario) not in ROLES_PERSONAL:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No tienes permiso para realizar esta acción.",
@@ -38,11 +47,16 @@ def verificar_personal(usuario: Usuario):
 
 # VERIFICAR ADMINISTRADOR
 def verificar_administrador(usuario: Usuario):
-    if usuario.rol.nombre != "Administrador":
+    if obtener_rol(usuario) != "administrador":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Solo el administrador puede realizar esta acción.",
         )
+
+
+# VERIFICAR PERMISO EFECTIVO
+def verificar_permiso_mensajes(usuario: Usuario, accion: str):
+    exigir_permiso("mensajes", accion)(usuario)
 
 
 # OBTENER NOMBRE COMPLETO
@@ -50,7 +64,7 @@ def obtener_nombre_usuario(usuario):
     if not usuario:
         return "Usuario no disponible"
 
-    if usuario.rol and usuario.rol.nombre == "Cliente" and usuario.cliente:
+    if obtener_rol(usuario) == "cliente" and usuario.cliente:
         nombre = " ".join(
             parte
             for parte in (
@@ -74,7 +88,7 @@ def obtener_nombre_usuario(usuario):
 
 # PREPARAR RESPUESTA SEGÚN EL ROL
 def serializar_mensaje(mensaje, usuario):
-    es_administrador = usuario.rol.nombre == "Administrador"
+    es_administrador = obtener_rol(usuario) == "administrador"
 
     respuestas = []
 
@@ -83,10 +97,8 @@ def serializar_mensaje(mensaje, usuario):
             "id": respuesta.id,
             "mensaje_id": respuesta.mensaje_id,
             "autor_id": (
-                    respuesta.autor_id
-                    if es_administrador
-                    else None
-                ),
+                respuesta.autor_id if es_administrador else None
+            ),
             "contenido": respuesta.contenido,
             "creado_en": respuesta.creado_en,
             "autor_nombre": (
@@ -131,6 +143,10 @@ def crear_mensaje(
 
         return obtener_mensaje(db, mensaje.id, usuario)
 
+    except HTTPException:
+        db.rollback()
+        raise
+
     except SQLAlchemyError:
         db.rollback()
         raise HTTPException(
@@ -141,15 +157,16 @@ def crear_mensaje(
 
 # LISTAR MENSAJES
 def listar_mensajes(db: Session, usuario: Usuario):
+    rol = obtener_rol(usuario)
     consulta = consulta_mensajes_con_relaciones(db)
 
-    if usuario.rol.nombre == "Cliente":
+    if rol == "cliente":
         consulta = consulta.filter(
             MensajeContacto.usuario_id == usuario.id
         )
 
-    elif usuario.rol.nombre in ROLES_PERSONAL:
-        pass
+    elif rol in ROLES_PERSONAL:
+        verificar_permiso_mensajes(usuario, "responder")
 
     else:
         raise HTTPException(
@@ -173,16 +190,21 @@ def obtener_mensaje(
     mensaje_id: int,
     usuario: Usuario,
 ):
+    rol = obtener_rol(usuario)
+
     consulta = consulta_mensajes_con_relaciones(db).filter(
         MensajeContacto.id == mensaje_id
     )
 
-    if usuario.rol.nombre == "Cliente":
+    if rol == "cliente":
         consulta = consulta.filter(
             MensajeContacto.usuario_id == usuario.id
         )
 
-    elif usuario.rol.nombre not in ROLES_PERSONAL:
+    elif rol in ROLES_PERSONAL:
+        verificar_permiso_mensajes(usuario, "responder")
+
+    else:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No tienes permiso para consultar este mensaje.",
@@ -207,6 +229,7 @@ def responder_mensaje(
     usuario: Usuario,
 ):
     verificar_personal(usuario)
+    verificar_permiso_mensajes(usuario, "responder")
 
     try:
         mensaje = (

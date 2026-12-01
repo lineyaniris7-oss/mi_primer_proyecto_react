@@ -10,6 +10,20 @@ from app.schemas.servicio import (
 )
 
 
+def exigir_administrador(usuario):
+    rol = (
+        usuario.rol.nombre.casefold()
+        if usuario and usuario.rol
+        else ""
+    )
+
+    if rol != "administrador":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo el administrador puede eliminar servicios.",
+        )
+
+
 def listar_servicios(db: Session):
     return (
         db.query(Servicio)
@@ -105,7 +119,13 @@ def actualizar_servicio(
     return servicio
 
 
-def eliminar_servicio(db: Session, servicio_id: int):
+def eliminar_servicio(
+    db: Session,
+    servicio_id: int,
+    usuario,
+):
+    exigir_administrador(usuario)
+
     servicio = obtener_servicio(db, servicio_id)
 
     # Desactivación lógica: conserva el registro en la base de datos.

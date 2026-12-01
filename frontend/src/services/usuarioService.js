@@ -51,6 +51,13 @@ const solicitarAPI = async (ruta, opciones = {}) => {
 export const listarUsuariosAPI = () =>
   solicitarAPI("/usuarios/");
 
+// Crear usuario desde el panel administrativo
+export const crearUsuarioAPI = (datos) =>
+  solicitarAPI("/usuarios/", {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+
 // Cambiar estado de un usuario
 export const cambiarEstadoUsuarioAPI = (id, activo) =>
   solicitarAPI(`/usuarios/${id}/estado`, {
@@ -70,3 +77,33 @@ export const eliminarUsuarioAPI = (id) =>
   solicitarAPI(`/usuarios/${id}`, {
     method: "DELETE",
   });
+
+// Consultar permisos individuales de un usuario
+export const listarPermisosUsuarioAPI = (id) =>
+  solicitarAPI(`/usuarios/${id}/permisos`);
+
+// Conceder o denegar un permiso individual
+export const actualizarPermisoUsuarioAPI = (
+  usuarioId,
+  permisoId,
+  permitido
+) =>
+  solicitarAPI(`/usuarios/${usuarioId}/permisos`, {
+    method: "PUT",
+    body: JSON.stringify({
+      permiso_id: permisoId,
+      permitido,
+    }),
+  });
+
+// Restaurar el permiso heredado del rol
+export const restaurarPermisoUsuarioAPI = (
+  usuarioId,
+  permisoId
+) =>
+  solicitarAPI(
+    `/usuarios/${usuarioId}/permisos/${permisoId}`,
+    {
+      method: "DELETE",
+    }
+  );

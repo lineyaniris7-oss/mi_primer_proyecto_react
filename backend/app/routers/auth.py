@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database.conexion import get_db
 from app.models.modelos import Usuario
+
 from app.schemas.auth import (
     ActualizarDatosIn,
     LoginIn,
@@ -14,8 +15,13 @@ from app.schemas.auth import (
     SolicitarRecuperacionIn,
     RestablecerContrasenaIn,
 )
+
 from app.services import auth_service, recuperacion_service
 from app.services.seguridad import obtener_usuario_actual
+
+from app.services.usuario_permiso_service import (
+    listar_permisos_usuario,
+)
 
 
 router = APIRouter(
@@ -23,6 +29,10 @@ router = APIRouter(
     tags=["Autenticación"]
 )
 
+
+# ==========================================
+# REGISTRO DE CLIENTES
+# ==========================================
 
 @router.post(
     "/registro",
@@ -36,6 +46,10 @@ def registro(
     return auth_service.registrar_cliente(db, datos)
 
 
+# ==========================================
+# INICIAR SESIÓN
+# ==========================================
+
 @router.post(
     "/login",
     response_model=TokenOut
@@ -46,6 +60,10 @@ def login(
 ):
     return auth_service.iniciar_sesion(db, datos)
 
+
+# ==========================================
+# OBTENER DATOS DEL USUARIO AUTENTICADO
+# ==========================================
 
 @router.get(
     "/me",
@@ -73,6 +91,10 @@ def obtener_datos_usuario(
     }
 
 
+# ==========================================
+# ACTUALIZAR DATOS DEL USUARIO
+# ==========================================
+
 @router.put(
     "/me",
     status_code=status.HTTP_200_OK
@@ -88,6 +110,10 @@ def actualizar_datos_usuario(
         datos
     )
 
+
+# ==========================================
+# SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+# ==========================================
 
 @router.post("/solicitar-recuperacion")
 def solicitar_recuperacion(
@@ -117,6 +143,10 @@ def solicitar_recuperacion(
     }
 
 
+# ==========================================
+# RESTABLECER CONTRASEÑA
+# ==========================================
+
 @router.post("/restablecer-contrasena")
 def restablecer_contrasena(
     datos: RestablecerContrasenaIn,
@@ -128,8 +158,16 @@ def restablecer_contrasena(
     )
 
 
+# ==========================================
+# CONSULTAR PERMISOS DEL USUARIO AUTENTICADO
+# ==========================================
+
 @router.get("/mis-permisos")
 def obtener_mis_permisos(
+    db: Session = Depends(get_db),
     usuario: Usuario = Depends(obtener_usuario_actual)
 ):
-    pass
+    return listar_permisos_usuario(
+        db,
+        usuario.id
+    )

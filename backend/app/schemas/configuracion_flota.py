@@ -1,17 +1,30 @@
-from pydantic import BaseModel, ConfigDict, Field
 
+from pydantic import BaseModel, Field, ConfigDict
+
+
+# ==========================================
+# CREAR CONFIGURACIÓN DE FLOTA
+# ==========================================
 
 class ConfiguracionFlotaCreate(BaseModel):
-    buses_diarios: int = Field(gt=0)
-    guias_diarios: int = Field(gt=0)
-    capacidad_bus: int = Field(gt=0)
+    buses_diarios: int = Field(..., gt=0)
+    guias_diarios: int = Field(..., gt=0)
+    capacidad_bus: int = Field(..., gt=0)
 
+
+# ==========================================
+# ACTUALIZAR CONFIGURACIÓN DE FLOTA
+# ==========================================
 
 class ConfiguracionFlotaActualizar(BaseModel):
-    buses_diarios: int | None = Field(default=None, gt=0)
-    guias_diarios: int | None = Field(default=None, gt=0)
-    capacidad_bus: int | None = Field(default=None, gt=0)
+    buses_diarios: int | None = Field(None, gt=0)
+    guias_diarios: int | None = Field(None, gt=0)
+    capacidad_bus: int | None = Field(None, gt=0)
 
+
+# ==========================================
+# RESPUESTA DE CONFIGURACIÓN DE FLOTA
+# ==========================================
 
 class ConfiguracionFlotaOut(BaseModel):
     id: int

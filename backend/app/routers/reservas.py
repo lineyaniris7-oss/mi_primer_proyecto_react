@@ -4,7 +4,6 @@ from datetime import date
 from fastapi import (
     APIRouter,
     Depends,
-    HTTPException,
     status,
 )
 from sqlalchemy.orm import Session
@@ -36,28 +35,28 @@ router = APIRouter(
 )
 
 
+
 # AUTORIZAR CANCELACIÓN DE RESERVAS
 def autorizar_cancelacion(
     usuario: Usuario = Depends(obtener_usuario_actual),
 ):
-    # Los clientes pueden cancelar sus propias reservas.
-    if usuario.rol.nombre == "Cliente":
-        return usuario
-
-    # Empleados y administradores necesitan permiso de actualización.
-    tiene_permiso = any(
-        permiso.modulo == "reservas"
-        and permiso.accion == "actualizar"
-        for permiso in usuario.rol.permisos
+    rol = (
+        usuario.rol.nombre.casefold()
+        if usuario and usuario.rol
+        else ""
     )
 
-    if tiene_permiso:
+    # Los clientes pueden solicitar la cancelación
+    # de sus propias reservas.
+    if rol == "cliente":
         return usuario
 
-    raise HTTPException(
-        status_code=status.HTTP_403_FORBIDDEN,
-        detail="No tienes permiso para cancelar reservas.",
-    )
+    # Empleados y administradores deben tener
+    # el permiso efectivo de cancelar.
+    exigir_permiso("reservas", "cancelar")(usuario)
+
+    return usuario
+
 
 
 # CREAR RESERVA
