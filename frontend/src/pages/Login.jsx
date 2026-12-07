@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -28,7 +27,6 @@ const validar = (v) => ({
   contrasena: validarPassword(v.contrasena),
 });
 
-// Obtener el mensaje real de los errores del backend.
 const obtenerMensajeError = (error) => {
   console.error("ERROR COMPLETO:", error);
   console.error("RESPUESTA DEL BACKEND:", error.response?.data);
@@ -96,7 +94,6 @@ const Login = () => {
 
   const [cargando, setCargando] = useState(false);
 
-  // Abrir registro cuando se llega desde una reserva.
   useEffect(() => {
     if (location.state?.abrirRegistro) {
       setModalAbierto(true);
@@ -276,44 +273,47 @@ const Login = () => {
 
   return (
     <>
-      <main className="relative min-h-[75vh] flex items-center justify-center overflow-hidden bg-[#DCE9DF] px-5 py-14">
+      <main className="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-[#DCE9DF] px-4 py-8">
 
         {/* Decoración de fondo */}
         <div className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-emerald-800/10 blur-3xl" />
         <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
 
-        <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-xl">
+        {/* Tarjeta principal: compacta */}
+        <div className="relative w-full max-w-[500px] overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_20px_60px_rgba(6,78,59,0.16)]">
 
-          {/* Encabezado */}
-          <div className="relative overflow-hidden bg-emerald-950 px-8 py-9 text-center">
+          {/* Encabezado compacto: ícono a la izquierda, texto a la derecha */}
+          <div className="relative overflow-hidden bg-emerald-950 px-6 py-5 sm:px-8">
 
-            <div className="absolute -top-12 -right-10 h-36 w-36 rounded-full bg-white/5" />
-            <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-white/5" />
+            <div className="absolute -top-16 -right-10 h-40 w-40 rounded-full border border-white/5 bg-white/[0.03]" />
+            <div className="absolute -bottom-20 -left-10 h-40 w-40 rounded-full border border-white/5 bg-white/[0.03]" />
 
-            <div className="relative">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-400/40 bg-white/10">
-                <FaMountainSun className="text-3xl text-amber-400" />
+            <div className="relative flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-white/10 shadow-lg shadow-black/10">
+                <FaMountainSun className="text-2xl text-amber-400" />
               </div>
 
-              <h1 className="!m-0 text-3xl font-bold text-white">
-                Bienvenido
-              </h1>
+              <div>
+                <h1 className="!m-0 text-2xl font-bold leading-tight tracking-tight text-white">
+                  Bienvenido
+                </h1>
 
-              <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-amber-400" />
-
-              <p className="!mb-0 !mt-3 text-sm text-emerald-100">
-                Inicia sesión para continuar.
-              </p>
+                <p className="!mb-0 !mt-1 text-sm text-emerald-100">
+                  Inicia sesión para continuar tu aventura.
+                </p>
+              </div>
             </div>
+
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-amber-400" />
           </div>
 
           {/* Formulario */}
-          <div className="p-7 sm:p-9">
+          <div className="px-6 py-5 sm:px-8 sm:py-6">
 
             <form
               onSubmit={manejarEnvio}
               noValidate
-              className="flex flex-col gap-5"
+              className="grid grid-cols-1 gap-y-3"
             >
               <InputField
                 id="correo"
@@ -356,7 +356,7 @@ const Login = () => {
                 </button>
               </InputField>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
 
                 <label className="flex items-center gap-2 text-gray-600">
                   <input
@@ -381,7 +381,7 @@ const Login = () => {
               {mensaje && (
                 <div
                   role="alert"
-                  className={`rounded-xl border p-3 text-sm break-words ${
+                  className={`rounded-xl border p-2.5 text-sm break-words ${
                     mensaje.tipo === "error"
                       ? "border-red-200 bg-red-50 text-red-700"
                       : "border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -394,7 +394,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={cargando}
-                className="w-full rounded-xl bg-emerald-800 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-emerald-800 py-2.5 text-base font-bold text-white shadow-md shadow-emerald-900/10 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-950 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {cargando
                   ? "Iniciando sesión..."
@@ -402,24 +402,24 @@ const Login = () => {
               </button>
             </form>
 
-            {/* Registro */}
-            <div className="mt-7 border-t border-emerald-100 pt-6 text-center">
+            {/* Registro: texto arriba, botón debajo */}
+            <div className="mt-5 border-t border-emerald-100 pt-4 text-center">
 
-              <p className="!mb-4 text-gray-600">
+              <p className="!mb-3 text-sm text-gray-600">
                 ¿Todavía no tienes una cuenta?
               </p>
 
               <button
                 type="button"
                 onClick={() => setModalAbierto(true)}
-                className="w-full rounded-xl border-2 border-emerald-800 py-3 font-bold text-emerald-800 transition hover:bg-emerald-800 hover:text-white"
+                className="w-full rounded-xl border-2 border-emerald-800 py-2 text-sm font-bold text-emerald-800 transition duration-200 hover:bg-emerald-800 hover:text-white"
               >
                 Crear cuenta
               </button>
 
               <Link
                 to="/"
-                className="mt-5 block text-sm !text-gray-500 !no-underline transition hover:!text-emerald-800"
+                className="mt-3 block text-sm !text-gray-500 !no-underline transition hover:!text-emerald-800"
               >
                 Volver al inicio
               </Link>

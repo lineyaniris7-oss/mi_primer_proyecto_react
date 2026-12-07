@@ -1,5 +1,5 @@
 
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import Index from "../pages/Index";
 import Nosotros from "../pages/Nosotros";
@@ -11,6 +11,8 @@ import Servicios from "../pages/Servicios";
 import Eventos from "../pages/Eventos";
 import DetalleServicio from "../pages/DetalleServicio";
 import DetalleEvento from "../pages/DetalleEvento";
+import Checkout from "../pages/Checkout";
+import AzyraPay from "../pages/AzyraPay";
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -49,6 +51,28 @@ const AppRoutes = () => {
       {/* Panel del cliente */}
       <Route element={<ProtectedRoute roles={["Cliente"]} />}>
         <Route path="/cliente" element={<Cliente />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/azyra-pay/:pedidoId" element={<AzyraPay />} />
+        <Route
+          path="/carrito"
+          element={
+            <Navigate
+              to="/cliente"
+              state={{ seccion: "Carrito" }}
+              replace
+            />
+          }
+        />
+        <Route
+          path="/mis-pedidos"
+          element={
+            <Navigate
+              to="/cliente"
+              state={{ seccion: "Mis pedidos" }}
+              replace
+            />
+          }
+        />
       </Route>
 
       {/* Página no encontrada */}

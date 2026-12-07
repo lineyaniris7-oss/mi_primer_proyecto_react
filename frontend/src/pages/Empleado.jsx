@@ -14,43 +14,26 @@ import {
   FaChevronLeft,
   FaChevronRight,
   FaRightFromBracket,
+  FaReceipt,
 } from "react-icons/fa6";
 
 import ServiciosAdmin from "../components/admin/servicios/ServiciosAdmin";
 import MensajesAdmin from "../components/admin/mensajes/MensajesAdmin";
 import ReservasEmpleado from "../components/empleado/ReservasEmpleado";
 import EventosEmpleado from "../components/empleado/EventosEmpleado";
+import ResumenEmpleado from "../components/empleado/ResumenEmpleado";
+import PedidosGestion from "../components/pedidos/PedidosGestion";
+
 
 const opciones = [
   { nombre: "Dashboard", icono: FaGaugeHigh },
   { nombre: "Servicios", icono: FaMapLocationDot },
   { nombre: "Eventos", icono: FaCalendarDays },
   { nombre: "Reservas", icono: FaCalendarCheck },
+  { nombre: "Pedidos", icono: FaReceipt },
   { nombre: "Mensajes", icono: FaEnvelope },
 ];
 
-const tarjetasResumen = [
-  {
-    nombre: "Servicios",
-    descripcion: "Consulta y gestiona los servicios turísticos.",
-    icono: FaMapLocationDot,
-  },
-  {
-    nombre: "Eventos",
-    descripcion: "Consulta y registra eventos turísticos.",
-    icono: FaCalendarDays,
-  },
-  {
-    nombre: "Reservas",
-    descripcion: "Consulta y actualiza las reservas.",
-    icono: FaCalendarCheck,
-  },
-  {
-    nombre: "Mensajes",
-    descripcion: "Responde las inquietudes de los visitantes.",
-    icono: FaEnvelope,
-  },
-];
 
 function Empleado() {
   const navigate = useNavigate();
@@ -59,6 +42,7 @@ function Empleado() {
   const [sidebarExpandido, setSidebarExpandido] = useState(true);
   const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
 
+  // CAMBIAR DE SECCIÓN
   const cambiarSeccion = (nombre) => {
     setSeccion(nombre);
     setMenuMovilAbierto(false);
@@ -66,132 +50,24 @@ function Empleado() {
 
   // CERRAR SESIÓN
   const cerrarSesion = () => {
-    localStorage.removeItem("sesion");
-    sessionStorage.removeItem("sesion");
+  localStorage.removeItem("sesion");
+  sessionStorage.removeItem("sesion");
 
-    setMenuMovilAbierto(false);
-    navigate("/", { replace: true });
-  };
+  // Avisar a la aplicación que la sesión cambió
+  window.dispatchEvent(new Event("auth-change"));
+
+  setMenuMovilAbierto(false);
+  navigate("/", { replace: true });
+};
 
   // MOSTRAR CONTENIDO
   const renderizarContenido = () => {
     switch (seccion) {
       case "Dashboard":
         return (
-          <div className="space-y-8">
-            {/* BIENVENIDA */}
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">
-                Panel de empleado
-              </span>
-
-              <h2 className="mt-4 text-2xl font-bold tracking-tight text-emerald-950 sm:text-3xl">
-                Bienvenido al panel de empleado
-              </h2>
-
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-500">
-                Desde aquí puedes consultar y gestionar servicios,
-                eventos, reservas y mensajes de los visitantes.
-              </p>
-            </div>
-
-            {/* BANNER PRINCIPAL */}
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 p-7 text-white shadow-lg sm:p-10">
-              <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[35px] border-white/5" />
-
-              <div className="absolute -bottom-24 right-52 h-64 w-64 rounded-full bg-amber-400/10 blur-2xl" />
-
-              <div className="relative max-w-2xl">
-                <p className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-                  Azyra
-                </p>
-
-                <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
-                  Descubre · Explora · Conecta
-                </p>
-
-                <h3 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-                  Bienvenido a tu espacio de trabajo
-                </h3>
-
-                <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-100 sm:text-base">
-                  Gestiona los servicios turísticos, registra eventos,
-                  acompaña el proceso de reservas y responde las
-                  inquietudes de los visitantes desde un solo lugar.
-                </p>
-
-                <div className="mt-7 flex items-center gap-2">
-                  <span className="h-1 w-10 rounded-full bg-amber-400" />
-                  <span className="h-1 w-5 rounded-full bg-blue-400" />
-                  <span className="h-1 w-3 rounded-full bg-red-400" />
-                  <span className="h-1 w-2 rounded-full bg-white" />
-                </div>
-              </div>
-            </section>
-
-            {/* ACCESOS RÁPIDOS */}
-            <section>
-              <div className="mb-5">
-                <h3 className="text-xl font-bold text-emerald-950">
-                  Accesos rápidos
-                </h3>
-
-                <p className="mt-1 text-sm text-gray-500">
-                  Selecciona un módulo para realizar tus actividades.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                {tarjetasResumen.map((tarjeta) => {
-                  const Icono = tarjeta.icono;
-
-                  return (
-                    <button
-                      key={tarjeta.nombre}
-                      type="button"
-                      onClick={() => cambiarSeccion(tarjeta.nombre)}
-                      className="group rounded-2xl border border-emerald-100 bg-white p-6 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
-                    >
-                      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#DCE9DF] text-emerald-800 transition duration-300 group-hover:bg-emerald-900 group-hover:text-white">
-                        <Icono size={21} />
-                      </div>
-
-                      <h4 className="font-bold text-emerald-950">
-                        {tarjeta.nombre}
-                      </h4>
-
-                      <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                        {tarjeta.descripcion}
-                      </p>
-
-                      <div className="mt-5 flex items-center gap-2 text-xs font-bold text-emerald-800">
-                        Ir al módulo
-
-                        <FaChevronRight
-                          size={10}
-                          className="transition-transform group-hover:translate-x-1"
-                        />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* INFORMACIÓN INFERIOR */}
-            <div className="flex items-start gap-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
-              <div>
-                <h4 className="font-bold text-emerald-950">
-                  Azyra
-                </h4>
-
-                <p className="mt-1 text-sm leading-relaxed text-gray-500">
-                  Plataforma de gestión turística. Utiliza el menú
-                  lateral para acceder a las herramientas de trabajo.
-                </p>
-              </div>
-            </div>
-          </div>
+          <ResumenEmpleado
+            onCambiarSeccion={cambiarSeccion}
+          />
         );
 
       case "Servicios":
@@ -202,6 +78,9 @@ function Empleado() {
 
       case "Reservas":
         return <ReservasEmpleado />;
+
+      case "Pedidos":
+        return <PedidosGestion />;
 
       case "Mensajes":
         return <MensajesAdmin />;
@@ -217,7 +96,7 @@ function Empleado() {
 
     return (
       <>
-        {/* ENCABEZADO DEL SIDEBAR */}
+        {/* ENCABEZADO */}
         <div
           className={`relative flex h-[88px] shrink-0 items-center border-b border-white/10 ${
             mostrarTexto ? "justify-center px-12" : "justify-center px-2"
@@ -235,7 +114,7 @@ function Empleado() {
             </div>
           )}
 
-          {/* BOTÓN PARA CONTRAER O CERRAR */}
+          {/* CONTRAER O CERRAR */}
           {esMovil ? (
             <button
               type="button"
@@ -324,7 +203,6 @@ function Empleado() {
 
         {/* ACCIONES INFERIORES */}
         <div className="shrink-0 space-y-2 border-t border-white/10 p-3">
-          {/* VOLVER AL SITIO WEB */}
           <Link
             to="/"
             onClick={() => setMenuMovilAbierto(false)}
@@ -342,7 +220,6 @@ function Empleado() {
             )}
           </Link>
 
-          {/* CERRAR SESIÓN */}
           <button
             type="button"
             onClick={cerrarSesion}
@@ -360,7 +237,6 @@ function Empleado() {
             )}
           </button>
 
-          {/* PIE DEL SIDEBAR */}
           {mostrarTexto && (
             <div className="border-t border-white/10 px-3 pt-4">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
@@ -418,7 +294,6 @@ function Empleado() {
         {/* BARRA SUPERIOR */}
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-emerald-100 bg-white/95 px-5 shadow-sm backdrop-blur-md sm:px-8">
           <div className="flex items-center gap-4">
-            {/* BOTÓN MENÚ MÓVIL */}
             <button
               type="button"
               onClick={() => setMenuMovilAbierto(true)}
@@ -428,7 +303,6 @@ function Empleado() {
               <FaBars size={21} />
             </button>
 
-            {/* SECCIÓN ACTUAL */}
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-emerald-600">
                 Azyra
@@ -440,7 +314,7 @@ function Empleado() {
             </div>
           </div>
 
-          {/* PERFIL DEL EMPLEADO */}
+          {/* PERFIL */}
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-emerald-100 bg-[#DCE9DF] font-bold text-emerald-900">
               E
@@ -451,7 +325,7 @@ function Empleado() {
                 Empleado
               </p>
 
-              <p className="mt-0 text-xs leading-none text-gray-500">
+              <p className="mt-1 text-xs leading-none text-gray-500">
                 Gestión de plataforma
               </p>
             </div>

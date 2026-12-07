@@ -13,6 +13,8 @@ import {
   FaChevronRight,
   FaRightFromBracket,
   FaEnvelope,
+  FaCartShopping,
+  FaReceipt,
 } from "react-icons/fa6";
 
 import { obtenerSesion } from "../services/authService";
@@ -21,12 +23,16 @@ import ResumenCliente from "../components/cliente/ResumenCliente";
 import MisReservas from "../components/cliente/MisReservas";
 import MisDatos from "../components/cliente/MisDatos";
 import MensajesCliente from "../components/cliente/MensajesCliente";
+import Carrito from "./Carrito";
+import MisPedidos from "./MisPedidos";
 
 const opciones = [
   { nombre: "Dashboard", icono: FaGaugeHigh },
   { nombre: "Mis reservas", icono: FaCalendarCheck },
   { nombre: "Mis datos", icono: FaUser },
   { nombre: "Mensajes", icono: FaEnvelope },
+  { nombre: "Carrito", icono: FaCartShopping },
+  { nombre: "Mis pedidos", icono: FaReceipt },
 ];
 
 function Cliente() {
@@ -38,9 +44,8 @@ function Cliente() {
   );
 
   const [seccion, setSeccion] = useState(() =>
-    location.state?.abrirMisReservas
-      ? "Mis reservas"
-      : "Dashboard"
+    location.state?.seccion ||
+    (location.state?.abrirMisReservas ? "Mis reservas" : "Dashboard")
   );
 
   const [sidebarExpandido, setSidebarExpandido] = useState(true);
@@ -52,13 +57,16 @@ function Cliente() {
   };
 
   // CERRAR SESIÓN
-  const cerrarSesion = () => {
-    localStorage.removeItem("sesion");
-    sessionStorage.removeItem("sesion");
+ const cerrarSesion = () => {
+  localStorage.removeItem("sesion");
+  sessionStorage.removeItem("sesion");
 
-    setMenuMovilAbierto(false);
-    navigate("/", { replace: true });
-  };
+  // Avisar a la aplicación que la sesión cambió
+  window.dispatchEvent(new Event("auth-change"));
+
+  setMenuMovilAbierto(false);
+  navigate("/", { replace: true });
+};
 
   // MOSTRAR CONTENIDO
   const renderizarContenido = () => {
@@ -84,6 +92,12 @@ function Cliente() {
 
       case "Mensajes":
         return <MensajesCliente />;
+
+      case "Carrito":
+        return <Carrito />;
+
+      case "Mis pedidos":
+        return <MisPedidos />;
 
       default:
         return null;

@@ -3,18 +3,21 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { obtenerServicioPublicoAPI } from "../services/servicioService";
+import { consultarDisponibilidadAPI } from "../services/reservaService";
+import { agregarAlCarritoAPI } from "../services/compraService";
+import { obtenerSesion } from "../services/authService";
 
-import {
-  consultarDisponibilidadAPI,
-  crearReservaAPI,
-} from "../services/reservaService";
+const formatearPrecio = (precio) => {
+  const numero = Number(precio);
 
-const formatearPrecio = (precio) =>
-  Number(precio).toLocaleString("es-CO", {
+  if (!Number.isFinite(numero)) return "Precio no disponible";
+
+  return numero.toLocaleString("es-CO", {
     style: "currency",
     currency: "COP",
     maximumFractionDigits: 0,
   });
+};
 
 function DetalleServicio() {
   const { id } = useParams();
@@ -27,7 +30,8 @@ function DetalleServicio() {
 
   const [cargando, setCargando] = useState(true);
   const [consultando, setConsultando] = useState(false);
-  const [reservando, setReservando] = useState(false);
+  const [agregando, setAgregando] = useState(false);
+  const [carritoAgregado, setCarritoAgregado] = useState(false);
 
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
@@ -41,26 +45,36 @@ function DetalleServicio() {
   ].join("-");
 
   useEffect(() => {
+    let activo = true;
+
     const cargarServicio = async () => {
       try {
         setCargando(true);
         setError("");
 
         const datos = await obtenerServicioPublicoAPI(id);
-        setServicio(datos);
+
+        if (activo) setServicio(datos);
       } catch (err) {
-        setError(err.message || "No fue posible cargar el servicio.");
+        if (activo) {
+          setError(err.message || "No fue posible cargar el servicio.");
+        }
       } finally {
-        setCargando(false);
+        if (activo) setCargando(false);
       }
     };
 
     cargarServicio();
+
+    return () => {
+      activo = false;
+    };
   }, [id]);
 
   useEffect(() => {
-    if (!fechaReserva) {
+    if (!fechaReserva || fechaReserva < fechaMinima) {
       setDisponibilidad(null);
+      setConsultando(false);
       return;
     }
 
@@ -74,9 +88,7 @@ function DetalleServicio() {
 
         const datos = await consultarDisponibilidadAPI(fechaReserva);
 
-        if (activo) {
-          setDisponibilidad(datos);
-        }
+        if (activo) setDisponibilidad(datos);
       } catch (err) {
         if (activo) {
           setError(
@@ -84,9 +96,7 @@ function DetalleServicio() {
           );
         }
       } finally {
-        if (activo) {
-          setConsultando(false);
-        }
+        if (activo) setConsultando(false);
       }
     };
 
@@ -95,7 +105,7 @@ function DetalleServicio() {
     return () => {
       activo = false;
     };
-  }, [fechaReserva]);
+  }, [fechaReserva, fechaMinima]);
 
   const cuposDisponibles = Number(
     disponibilidad?.cupos_disponibles ?? 0
@@ -116,29 +126,25 @@ function DetalleServicio() {
     personasSeleccionadas >= 1 &&
     personasSeleccionadas <= cuposDisponibles;
 
-  const manejarReserva = async (e) => {
-    e.preventDefault();
-
+  const manejarAgregarAlCarrito = async () => {
     setError("");
     setMensaje("");
+    setCarritoAgregado(false);
+
+    if (!obtenerSesion()?.access_token) {
+      setMensaje(
+        "Para agregar esta experiencia al carrito necesitas iniciar sesión con una cuenta de cliente."
+      );
+      return;
+    }
 
     if (!fechaReserva) {
-      setError("Selecciona la fecha de tu reserva.");
+      setError("Selecciona la fecha en la que deseas disfrutar el servicio.");
       return;
     }
 
     if (fechaReserva < fechaMinima) {
-      setError("No puedes reservar para una fecha pasada.");
-      return;
-    }
-
-    if (
-      !Number.isInteger(personasSeleccionadas) ||
-      !cantidadValida
-    ) {
-      setError(
-        "Selecciona una cantidad válida de personas según los cupos disponibles."
-      );
+      setError("No puedes seleccionar una fecha pasada.");
       return;
     }
 
@@ -147,52 +153,37 @@ function DetalleServicio() {
       return;
     }
 
-    const datosReserva = {
-      servicio_id: servicio.id,
-      fecha_reserva: fechaReserva,
-      personas: personasSeleccionadas,
-    };
-
-    const sesion =
-      localStorage.getItem("sesion") ||
-      sessionStorage.getItem("sesion");
-
-    let token = null;
-
-    if (sesion) {
-      try {
-        const datosSesion = JSON.parse(sesion);
-        token = datosSesion.access_token || datosSesion.token;
-      } catch {
-        token = null;
-      }
-    }
-
-    if (!token) {
-      sessionStorage.setItem(
-        "reservaPendiente",
-        JSON.stringify(datosReserva)
-      );
-
-      setMensaje(
-        "Para completar tu reserva debes iniciar sesión o registrarte como cliente."
+    if (!cantidadValida) {
+      setError(
+        "Selecciona una cantidad válida de personas según los cupos disponibles."
       );
       return;
     }
 
     try {
-      setReservando(true);
+      setAgregando(true);
 
-      await crearReservaAPI(datosReserva);
-
-      navigate("/cliente", {
-        state: { abrirMisReservas: true },
+      await agregarAlCarritoAPI({
+        tipo_experiencia: "servicio",
+        experiencia_id: servicio.id,
+        fecha_reserva: fechaReserva,
+        personas: personasSeleccionadas,
       });
+
+      setCarritoAgregado(true);
     } catch (err) {
-      setError(err.message || "No fue posible crear la reserva.");
+      setError(
+        err.message || "No fue posible agregar el servicio al carrito."
+      );
     } finally {
-      setReservando(false);
+      setAgregando(false);
     }
+  };
+
+  const irAlCarrito = () => {
+    navigate("/cliente", {
+      state: { seccion: "Carrito" },
+    });
   };
 
   if (cargando) {
@@ -200,7 +191,6 @@ function DetalleServicio() {
       <main className="flex min-h-[60vh] items-center justify-center bg-[#F5F8F5] px-5">
         <div className="rounded-3xl bg-white p-12 text-center shadow-sm">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-700" />
-
           <p className="mt-5 font-medium text-emerald-900">
             Cargando servicio...
           </p>
@@ -214,7 +204,6 @@ function DetalleServicio() {
       <main className="flex min-h-[60vh] flex-col items-center justify-center bg-[#F5F8F5] px-6 text-center">
         <div className="rounded-3xl bg-white p-10 shadow-sm">
           <p className="font-medium text-red-600">{error}</p>
-
           <button
             type="button"
             onClick={() => navigate("/servicios")}
@@ -231,7 +220,6 @@ function DetalleServicio() {
 
   return (
     <main className="w-full overflow-hidden bg-[#F5F8F5]">
-
       {/* HERO */}
       <section className="relative overflow-hidden bg-emerald-950 px-6 py-14 text-center text-white md:py-16">
         <div className="relative z-10 mx-auto max-w-4xl">
@@ -254,15 +242,12 @@ function DetalleServicio() {
         </div>
 
         <div className="absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-emerald-800/40 blur-2xl" />
-
         <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-amber-400/10 blur-2xl" />
       </section>
 
       {/* CONTENIDO */}
       <section className="px-5 py-10 md:px-8 md:py-14">
         <div className="mx-auto max-w-7xl">
-
-          {/* VOLVER */}
           <button
             type="button"
             onClick={() => navigate("/servicios")}
@@ -273,13 +258,9 @@ function DetalleServicio() {
           </button>
 
           <div className="grid items-start gap-8 lg:grid-cols-[1.5fr_0.9fr]">
-
             {/* INFORMACIÓN DEL SERVICIO */}
             <div className="min-w-0 space-y-7">
-
-              {/* IMAGEN Y NOMBRE */}
               <article className="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-sm">
-
                 <div className="relative aspect-[16/7] w-full overflow-hidden bg-[#DCE9DF]">
                   {servicio.imagen ? (
                     <img
@@ -312,7 +293,6 @@ function DetalleServicio() {
 
               {/* PRECIO Y DURACIÓN */}
               <div className="grid gap-4 sm:grid-cols-2">
-
                 <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
                   <div className="flex items-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCE9DF] text-xl">
@@ -323,7 +303,6 @@ function DetalleServicio() {
                       <p className="text-sm font-medium text-gray-500">
                         Precio
                       </p>
-
                       <p className="mt-1 text-xl font-extrabold text-emerald-700">
                         {formatearPrecio(servicio.precio)}
                       </p>
@@ -341,7 +320,6 @@ function DetalleServicio() {
                       <p className="text-sm font-medium text-gray-500">
                         Duración
                       </p>
-
                       <p className="mt-1 font-bold text-emerald-950">
                         {servicio.duracion || "Por confirmar"}
                       </p>
@@ -351,196 +329,226 @@ function DetalleServicio() {
               </div>
             </div>
 
-            {/* PANEL DE RESERVA */}
+            {/* PANEL DE COMPRA */}
             <aside className="h-fit overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-sm lg:sticky lg:top-24">
-
               <div className="bg-emerald-950 p-6 text-white">
                 <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-400">
                   Azyra Colombia
                 </p>
 
                 <h2 className="mt-2 text-2xl font-extrabold">
-                  Reserva este servicio
+                  Agrega tu experiencia
                 </h2>
 
                 <p className="mt-2 text-sm leading-relaxed text-emerald-100">
-                  Selecciona la fecha y la cantidad de personas para
-                  consultar la disponibilidad.
+                  Elige cuándo quieres disfrutarla y cuántas personas
+                  asistirán. Después podrás continuar con tu compra desde
+                  el carrito.
                 </p>
               </div>
 
               <div className="space-y-5 p-6">
-
-                {/* FORMULARIO */}
-                <form onSubmit={manejarReserva} className="space-y-5">
-
-                  {/* FECHA */}
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-emerald-950">
-                      Fecha de reserva
-                    </label>
-
-                    <input
-                      type="date"
-                      min={fechaMinima}
-                      value={fechaReserva}
-                      onChange={(e) => {
-                        setFechaReserva(e.target.value);
-                        setMensaje("");
-                        setError("");
-                      }}
-                      className="w-full rounded-xl border border-emerald-100 bg-[#FAFCFA] px-4 py-3 text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                      required
-                    />
-                  </div>
-
-                  {/* DISPONIBILIDAD */}
-                  {fechaReserva && (
-                    <div className="space-y-4 rounded-2xl bg-[#F5F8F5] p-5">
-
-                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                        Disponibilidad para la fecha seleccionada
-                      </p>
-
-                      {consultando ? (
-                        <div className="flex items-center gap-3 py-2">
-                          <div className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700" />
-
-                          <p className="text-sm text-gray-600">
-                            Consultando disponibilidad...
-                          </p>
-                        </div>
-                      ) : disponibilidad ? (
-                        <>
-                          <div className="flex items-center justify-between gap-3">
-                            <p className="text-sm text-gray-600">
-                              Cupos disponibles
-                            </p>
-
-                            <strong className="text-lg text-emerald-950">
-                              {cuposDisponibles}
-                            </strong>
-                          </div>
-
-                          <div className="flex items-center justify-between gap-3">
-                            <p className="text-sm text-gray-600">
-                              Personas seleccionadas
-                            </p>
-
-                            <strong className="text-emerald-950">
-                              {personasSeleccionadas}
-                            </strong>
-                          </div>
-
-                          <div className="flex items-center justify-between gap-3 border-t border-emerald-200 pt-4">
-                            <p className="max-w-[170px] text-sm font-semibold text-emerald-900">
-                              Cupos restantes estimados
-                            </p>
-
-                            <strong className="text-2xl text-emerald-800">
-                              {cuposRestantesEstimados}
-                            </strong>
-                          </div>
-
-                          {cuposDisponibles <= 0 && (
-                            <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
-                              No hay cupos disponibles para esta fecha.
-                            </p>
-                          )}
-
-                          {personasSeleccionadas > cuposDisponibles && (
-                            <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-                              No hay suficientes cupos para esa cantidad de personas.
-                            </p>
-                          )}
-                        </>
-                      ) : (
-                        <p className="text-sm text-gray-600">
-                          No hay información de disponibilidad todavía.
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {/* CANTIDAD DE PERSONAS */}
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-emerald-950">
-                      Cantidad de personas
-                    </label>
-
-                    <input
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={cantidadPersonas}
-                      onChange={(e) => {
-                        setCantidadPersonas(e.target.value);
-                        setMensaje("");
-                        setError("");
-                      }}
-                      className="w-full rounded-xl border border-emerald-100 bg-[#FAFCFA] px-4 py-3 text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                      required
-                    />
-                  </div>
-
-                  {/* ERRORES */}
-                  {error && (
-                    <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                      {error}
-                    </p>
-                  )}
-
-                  {/* MENSAJE DE SESIÓN */}
-                  {mensaje && (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                      <p>{mensaje}</p>
-
-                      <div className="mt-4 flex flex-col gap-2">
-                        <button
-                          type="button"
-                          onClick={() => navigate("/login")}
-                          className="rounded-xl bg-emerald-900 px-4 py-2.5 font-semibold text-white transition hover:bg-emerald-700"
-                        >
-                          Iniciar sesión
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate("/login", {
-                              state: { abrirRegistro: true },
-                            })
-                          }
-                          className="rounded-xl border border-emerald-800 px-4 py-2.5 font-semibold text-emerald-900 transition hover:bg-[#DCE9DF]"
-                        >
-                          Registrarme
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* BOTÓN RESERVAR */}
-                  <button
-                    type="submit"
-                    disabled={
-                      reservando ||
-                      consultando ||
-                      !fechaReserva ||
-                      !disponibilidad ||
-                      !cantidadValida
-                    }
-                    className="w-full rounded-xl bg-emerald-900 px-5 py-3.5 font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                {/* FECHA */}
+                <div>
+                  <label
+                    htmlFor="fecha-servicio"
+                    className="mb-2 block text-sm font-semibold text-emerald-950"
                   >
-                    {reservando
-                      ? "Procesando reserva..."
-                      : consultando
-                        ? "Consultando disponibilidad..."
-                        : "Reservar ahora"}
-                  </button>
-                </form>
+                    ¿Qué día quieres disfrutarlo?
+                  </label>
+
+                  <input
+                    id="fecha-servicio"
+                    type="date"
+                    min={fechaMinima}
+                    value={fechaReserva}
+                    onChange={(e) => {
+                      setFechaReserva(e.target.value);
+                      setMensaje("");
+                      setError("");
+                      setCarritoAgregado(false);
+                    }}
+                    className="w-full rounded-xl border border-emerald-100 bg-[#FAFCFA] px-4 py-3 text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                    required
+                  />
+                </div>
+
+                {/* DISPONIBILIDAD */}
+                {fechaReserva && (
+                  <div className="space-y-4 rounded-2xl bg-[#F5F8F5] p-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                      Disponibilidad
+                    </p>
+
+                    {consultando ? (
+                      <div className="flex items-center gap-3 py-2">
+                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700" />
+                        <p className="text-sm text-gray-600">
+                          Consultando cupos...
+                        </p>
+                      </div>
+                    ) : disponibilidad ? (
+                      <>
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-sm text-gray-600">
+                            Cupos disponibles
+                          </p>
+                          <strong className="text-lg text-emerald-950">
+                            {cuposDisponibles}
+                          </strong>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-sm text-gray-600">
+                            Personas seleccionadas
+                          </p>
+                          <strong className="text-emerald-950">
+                            {personasSeleccionadas}
+                          </strong>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 border-t border-emerald-200 pt-4">
+                          <p className="max-w-[170px] text-sm font-semibold text-emerald-900">
+                            Cupos restantes estimados
+                          </p>
+                          <strong className="text-2xl text-emerald-800">
+                            {cuposRestantesEstimados}
+                          </strong>
+                        </div>
+
+                        {cuposDisponibles <= 0 && (
+                          <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
+                            No hay cupos disponibles para esta fecha.
+                          </p>
+                        )}
+
+                        {personasSeleccionadas > cuposDisponibles && (
+                          <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                            No hay suficientes cupos para esa cantidad
+                            de personas.
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-sm text-gray-600">
+                        No hay información de disponibilidad todavía.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* PERSONAS */}
+                <div>
+                  <label
+                    htmlFor="cantidad-personas"
+                    className="mb-2 block text-sm font-semibold text-emerald-950"
+                  >
+                    Cantidad de personas
+                  </label>
+
+                  <input
+                    id="cantidad-personas"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={cantidadPersonas}
+                    onChange={(e) => {
+                      setCantidadPersonas(e.target.value);
+                      setMensaje("");
+                      setError("");
+                      setCarritoAgregado(false);
+                    }}
+                    className="w-full rounded-xl border border-emerald-100 bg-[#FAFCFA] px-4 py-3 text-gray-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                    required
+                  />
+                </div>
+
+                {/* ERROR */}
+                {error && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                {/* INICIAR SESIÓN */}
+                {mensaje && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                    <p>{mensaje}</p>
+
+                    <div className="mt-4 flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => navigate("/login")}
+                        className="rounded-xl bg-emerald-900 px-4 py-2.5 font-semibold text-white transition hover:bg-emerald-700"
+                      >
+                        Iniciar sesión
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate("/login", {
+                            state: { abrirRegistro: true },
+                          })
+                        }
+                        className="rounded-xl border border-emerald-800 px-4 py-2.5 font-semibold text-emerald-900 transition hover:bg-[#DCE9DF]"
+                      >
+                        Registrarme
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* CONFIRMACIÓN */}
+                {carritoAgregado && (
+                  <div
+                    role="status"
+                    className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+                  >
+                    <p className="font-bold">
+                      ¡Experiencia agregada al carrito!
+                    </p>
+                    <p className="mt-1">
+                      Ya puedes continuar explorando o revisar tu carrito
+                      para finalizar la compra.
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={irAlCarrito}
+                      className="mt-3 w-full rounded-lg bg-emerald-900 px-4 py-2.5 font-semibold text-white transition hover:bg-emerald-800"
+                    >
+                      Ir al carrito
+                    </button>
+                  </div>
+                )}
+
+                {/* ÚNICA ACCIÓN */}
+                <button
+                  type="button"
+                  onClick={manejarAgregarAlCarrito}
+                  disabled={
+                    agregando ||
+                    consultando ||
+                    !fechaReserva ||
+                    !disponibilidad ||
+                    !cantidadValida
+                  }
+                  className="w-full rounded-xl bg-emerald-900 px-5 py-3.5 font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {agregando
+                    ? "Agregando al carrito..."
+                    : consultando
+                      ? "Consultando disponibilidad..."
+                      : "Agregar al carrito"}
+                </button>
 
                 <p className="text-center text-xs leading-relaxed text-gray-500">
-                  Vive Colombia con Azyra. Tu próxima experiencia comienza aquí.
+                  Tu experiencia quedará en el carrito. La reserva se
+                  confirmará después de completar el pago.
                 </p>
               </div>
             </aside>

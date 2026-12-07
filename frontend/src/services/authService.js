@@ -83,6 +83,9 @@ export const iniciarSesionAPI = async (correo, contrasena, recordarme) => {
 
   almacenamiento.setItem("sesion", JSON.stringify(datos));
 
+  // Avisar que se inició una sesión
+  window.dispatchEvent(new Event("auth-change"));
+
   return datos;
 };
 
@@ -118,6 +121,9 @@ export const obtenerUsuarioActualAPI = async () => {
   if (respuesta.status === 401) {
     localStorage.removeItem("sesion");
     sessionStorage.removeItem("sesion");
+
+    // Avisar que la sesión dejó de ser válida
+    window.dispatchEvent(new Event("auth-change"));
 
     throw new Error(
       "Tu sesión ha expirado. Inicia sesión nuevamente."
@@ -263,6 +269,9 @@ export const obtenerMisPermisosAPI = async () => {
   if (respuesta.status === 401) {
     localStorage.removeItem("sesion");
     sessionStorage.removeItem("sesion");
+
+    // Avisar que la sesión dejó de ser válida
+    window.dispatchEvent(new Event("auth-change"));
 
     throw new Error(
       "Tu sesión ha expirado. Inicia sesión nuevamente."

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -156,52 +155,55 @@ const RecuperarContrasena = () => {
   };
 
   return (
-    <main className="relative min-h-[75vh] flex items-center justify-center overflow-hidden bg-[#DCE9DF] px-5 py-14">
+    <main className="relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-[#DCE9DF] px-4 py-8">
 
       {/* DECORACIÓN DE FONDO */}
       <div className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-emerald-800/10 blur-3xl" />
       <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
 
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-xl">
+      {/* TARJETA PRINCIPAL: compacta */}
+      <div className="relative w-full max-w-[500px] overflow-hidden rounded-3xl border border-emerald-900/5 bg-white shadow-[0_20px_60px_rgba(6,78,59,0.16)]">
 
-        {/* ENCABEZADO */}
-        <div className="relative overflow-hidden bg-emerald-950 px-8 py-9 text-center">
+        {/* ENCABEZADO COMPACTO: ícono a la izquierda, texto a la derecha */}
+        <div className="relative overflow-hidden bg-emerald-950 px-6 py-5 sm:px-8">
 
-          <div className="absolute -top-12 -right-10 h-36 w-36 rounded-full bg-white/5" />
-          <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-white/5" />
+          <div className="absolute -top-16 -right-10 h-40 w-40 rounded-full border border-white/5 bg-white/[0.03]" />
+          <div className="absolute -bottom-20 -left-10 h-40 w-40 rounded-full border border-white/5 bg-white/[0.03]" />
 
-          <div className="relative">
+          <div className="relative flex items-center gap-4">
 
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-400/40 bg-white/10">
-              <FaMountainSun className="text-3xl text-amber-400" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-white/10 shadow-lg shadow-black/10">
+              <FaMountainSun className="text-2xl text-amber-400" />
             </div>
 
-            <h1 className="!m-0 text-3xl font-bold text-white">
-              {token
-                ? "Nueva contraseña"
-                : "Recuperar contraseña"}
-            </h1>
+            <div>
+              <h1 className="!m-0 text-2xl font-bold leading-tight tracking-tight text-white">
+                {token
+                  ? "Nueva contraseña"
+                  : "Recuperar contraseña"}
+              </h1>
 
-            <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-amber-400" />
-
-            <p className="!mb-0 !mt-3 text-sm leading-relaxed text-emerald-100">
-              {token
-                ? "Ingresa y confirma tu nueva contraseña."
-                : "Ingresa el correo asociado a tu cuenta y te ayudaremos a recuperar el acceso."}
-            </p>
+              <p className="!mb-0 !mt-1 text-sm leading-snug text-emerald-100">
+                {token
+                  ? "Ingresa y confirma tu nueva contraseña."
+                  : "Ingresa el correo de tu cuenta y te ayudaremos a recuperar el acceso."}
+              </p>
+            </div>
 
           </div>
+
+          <div className="absolute inset-x-0 bottom-0 h-1 bg-amber-400" />
         </div>
 
         {/* CONTENIDO */}
-        <div className="p-7 sm:p-9">
+        <div className="px-6 py-5 sm:px-8 sm:py-6">
 
           {/* FORMULARIO DE SOLICITUD */}
           {!token ? (
 
             <form
               onSubmit={manejarSolicitud}
-              className="flex flex-col gap-5"
+              className="flex flex-col gap-3"
             >
 
               <InputField
@@ -219,7 +221,7 @@ const RecuperarContrasena = () => {
               <button
                 type="submit"
                 disabled={cargando}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 py-2.5 text-base font-bold text-white shadow-md shadow-emerald-900/10 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-950 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <FaEnvelope />
 
@@ -236,7 +238,7 @@ const RecuperarContrasena = () => {
             <form
               onSubmit={manejarRestablecimiento}
               noValidate
-              className="flex flex-col gap-5"
+              className="flex flex-col gap-3"
             >
 
               <InputField
@@ -293,8 +295,8 @@ const RecuperarContrasena = () => {
 
               </InputField>
 
-              {/* LISTA DINÁMICA DE VALIDACIONES */}
-              <ul className="list-none !p-4 !m-0 bg-slate-50 rounded-xl grid gap-2 text-sm">
+              {/* LISTA DINÁMICA DE VALIDACIONES: en dos columnas para ahorrar alto */}
+              <ul className="!m-0 grid list-none gap-x-4 gap-y-1.5 rounded-xl bg-slate-50 !p-3 text-sm sm:grid-cols-2">
 
                 {requisitos.map((requisito) => (
                   <li
@@ -320,7 +322,7 @@ const RecuperarContrasena = () => {
               <button
                 type="submit"
                 disabled={cargando}
-                className="w-full rounded-xl bg-emerald-800 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-950 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-emerald-800 py-2.5 text-base font-bold text-white shadow-md shadow-emerald-900/10 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-950 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {cargando
                   ? "Restableciendo..."
@@ -336,7 +338,7 @@ const RecuperarContrasena = () => {
 
             <div
               role="alert"
-              className={`mt-5 rounded-xl border p-3 text-sm break-words ${
+              className={`mt-4 rounded-xl border p-2.5 text-sm break-words ${
                 mensaje.tipo === "error"
                   ? "border-red-200 bg-red-50 text-red-700"
                   : "border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -348,7 +350,7 @@ const RecuperarContrasena = () => {
           )}
 
           {/* VOLVER AL LOGIN */}
-          <div className="mt-7 border-t border-emerald-100 pt-6 text-center">
+          <div className="mt-5 border-t border-emerald-100 pt-4 text-center">
 
             <Link
               to="/login"

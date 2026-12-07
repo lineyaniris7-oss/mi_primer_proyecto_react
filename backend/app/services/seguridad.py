@@ -29,7 +29,7 @@ if not SECRET_KEY:
 esquema_bearer = HTTPBearer(auto_error=False)
 
 
-# Permisos esenciales que el Administrador siempre debe conservar.
+# PERMISOS ESENCIALES DEL ADMINISTRADOR
 PERMISOS_ADMIN_ESENCIALES = {
     ("usuarios", "crear"),
     ("usuarios", "leer"),
@@ -74,7 +74,11 @@ def crear_token(usuario_id: int, rol: str) -> str:
         "exp": expira
     }
 
-    return jwt.encode(datos, SECRET_KEY, algorithm=ALGORITMO)
+    return jwt.encode(
+        datos,
+        SECRET_KEY,
+        algorithm=ALGORITMO
+    )
 
 
 # OBTENER USUARIO AUTENTICADO
@@ -124,47 +128,51 @@ def obtener_usuario_actual(
     return usuario
 
 
-# VERIFICAR PERMISOS DEL USUARIO
+# CONSULTAR EL PERMISO EFECTIVO DEL USUARIO
+def tiene_permiso(
+    usuario: Usuario,
+    modulo: str,
+    accion: str
+) -> bool:
+
+    es_administrador = (
+        usuario.rol.nombre.strip().casefold() == "administrador"
+    )
+
+    # El administrador conserva sus permisos esenciales.
+    if es_administrador and (modulo, accion) in PERMISOS_ADMIN_ESENCIALES:
+        return True
+
+    # Buscar una personalización individual.
+    permiso_personalizado = next(
+        (
+            asignacion
+            for asignacion in usuario.permisos_personalizados
+            if asignacion.permiso.modulo == modulo
+            and asignacion.permiso.accion == accion
+        ),
+        None
+    )
+
+    # La personalización individual tiene prioridad.
+    if permiso_personalizado is not None:
+        return bool(permiso_personalizado.permitido)
+
+    # Si no hay personalización, consultar los permisos del rol.
+    return any(
+        permiso.modulo == modulo
+        and permiso.accion == accion
+        for permiso in usuario.rol.permisos
+    )
+
+
+# EXIGIR UN PERMISO
 def exigir_permiso(modulo: str, accion: str):
 
     def verificar(
         usuario: Usuario = Depends(obtener_usuario_actual)
     ):
-
-        # Identificar el rol Administrador.
-        es_administrador = (
-            usuario.rol.nombre.strip().casefold() == "administrador"
-        )
-
-        # El Administrador conserva siempre sus permisos esenciales.
-        # Estos permisos no pueden ser bloqueados por personalizaciones.
-        if es_administrador and (modulo, accion) in PERMISOS_ADMIN_ESENCIALES:
-            return usuario
-
-        # Buscar si el usuario tiene una personalización.
-        permiso_personalizado = next(
-            (
-                asignacion
-                for asignacion in usuario.permisos_personalizados
-                if asignacion.permiso.modulo == modulo
-                and asignacion.permiso.accion == accion
-            ),
-            None
-        )
-
-        # Si existe una personalización, tiene prioridad.
-        if permiso_personalizado is not None:
-            tiene_permiso = permiso_personalizado.permitido
-
-        else:
-            # Si no existe, se consulta el permiso del rol.
-            tiene_permiso = any(
-                permiso.modulo == modulo
-                and permiso.accion == accion
-                for permiso in usuario.rol.permisos
-            )
-
-        if not tiene_permiso:
+        if not tiene_permiso(usuario, modulo, accion):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="No tienes permiso para realizar esta acción."

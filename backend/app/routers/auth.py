@@ -72,12 +72,22 @@ def login(
 def obtener_datos_usuario(
     usuario: Usuario = Depends(obtener_usuario_actual)
 ):
-    if usuario.rol.nombre == "Cliente" and usuario.cliente:
-        nombre = usuario.cliente.nombre
-        apellido = usuario.cliente.apellido
+    cliente = usuario.cliente if usuario.rol.nombre == "Cliente" else None
+
+    if cliente:
+        nombre = cliente.nombre
+        apellido = cliente.apellido
+        tipo_documento = cliente.tipo_documento
+        numero_documento = cliente.numero_documento
+        direccion = cliente.direccion
+        telefono = cliente.telefono
     else:
         nombre = usuario.nombre or "Usuario"
         apellido = usuario.apellido or ""
+        tipo_documento = None
+        numero_documento = None
+        direccion = None
+        telefono = None
 
     nombre_completo = f"{nombre} {apellido}".strip()
 
@@ -88,6 +98,10 @@ def obtener_datos_usuario(
         "apellido": apellido,
         "nombre_completo": nombre_completo,
         "rol": usuario.rol.nombre,
+        "tipo_documento": tipo_documento,
+        "numero_documento": numero_documento,
+        "direccion": direccion,
+        "telefono": telefono,
     }
 
 

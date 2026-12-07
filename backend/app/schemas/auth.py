@@ -124,7 +124,6 @@ class RegistroOut(BaseModel):
     mensaje: str
 
 
-
 class UsuarioOut(BaseModel):
     id: int
     correo: str
@@ -133,7 +132,11 @@ class UsuarioOut(BaseModel):
     nombre_completo: str | None = None
     rol: str
 
-
+    # Datos personales del cliente
+    tipo_documento: str | None = None
+    numero_documento: str | None = None
+    direccion: str | None = None
+    telefono: str | None = None
 
 
 class ActualizarDatosIn(BaseModel):
@@ -170,7 +173,6 @@ class TokenOut(BaseModel):
     usuario: UsuarioOut
 
 
-
 class SolicitarRecuperacionIn(BaseModel):
     correo: str = Field(min_length=1, max_length=60)
 
@@ -181,7 +183,6 @@ class SolicitarRecuperacionIn(BaseModel):
             return valor.strip().lower()
 
         return valor
-
 
 
 class RestablecerContrasenaIn(BaseModel):
