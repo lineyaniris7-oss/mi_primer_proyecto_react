@@ -107,7 +107,7 @@ function EventosTabla({
             {eventos.map((evento) => (
               <tr
                 key={evento.id}
-                className="transition-colors duration-200 hover:bg-emerald-50/50"
+                className="transition-colors duration-200 hover:bg-[#DCE9DF]"
               >
                 <td className="px-6 py-5">
                   <span className="font-semibold text-emerald-950">
@@ -127,9 +127,9 @@ function EventosTabla({
                 </td>
 
                 <td className="px-6 py-5 text-sm text-gray-600">
-                    <span className="text-sm text-gray-600">
-                        {evento.capacidad ?? 30} personas
-                    </span>
+                  <span className="text-sm text-gray-600">
+                    {evento.capacidad ?? 30} personas
+                  </span>
                 </td>
 
                 <td className="px-6 py-5">
