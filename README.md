@@ -1,29 +1,236 @@
-# Azyra Colombia — Segundo Proyecto
 
-Aplicación web full stack desarrollada como parte del **Segundo Entregable de la competencia React** del SENA.
+# Azyra Colombia 🇨🇴
+
+**Un país. Mil maravillas. Infinitas historias.**
+
+Azyra Colombia es una aplicación web full stack orientada a la consulta y gestión de experiencias turísticas, servicios, eventos, reservas y compras. Integra una interfaz desarrollada con React, un backend construido con FastAPI y una base de datos PostgreSQL.
+
+Este proyecto fue desarrollado como parte del proceso formativo del SENA, dentro de la competencia de React, y evolucionó hasta convertirse en una plataforma web desplegada y funcional.
+
+---
 
 ## Información académica
 
-- **Ficha:** 3504434
-- **Trimestre:** 03
-- **Ambiente:** 701
-- **Instructor:** Jhan Hader Muñoz
-- **Aprendiz:** Line Yaniris Galeano Patiño
+| Dato | Información |
+|---|---|
+| Ficha | 3504434 |
+| Trimestre | 03 |
+| Ambiente | 701 |
+| Instructor | Jhan Hader Muñoz |
+| Aprendiz | Line Yaniris Galeano Patiño |
+| Proyecto | Azyra Colombia |
 
 ## Enlaces del proyecto
 
 | Componente | Enlace |
 |---|---|
-| **Frontend – Sitio web público** | https://azyra-colombia-frontend.onrender.com |
-| **Backend – API** | https://azyra-colombia-backend.onrender.com |
+| **Frontend – Sitio web** | https://azyra-colombia-frontend.onrender.com |
+| **Backend – API REST** | https://azyra-colombia-backend.onrender.com |
 | **Documentación Swagger** | https://azyra-colombia-backend.onrender.com/docs |
 | **Repositorio GitHub** | https://github.com/lineyaniris7-oss/mi_primer_proyecto_react |
 
-Azyra Colombia es una plataforma web orientada a la gestión y consulta de servicios turísticos, eventos y reservas. Cuenta con diferentes tipos de usuarios y paneles de administración según sus roles y permisos.
+---
+
+## Tabla de contenido
+
+1. [Descripción del proyecto](#1-descripción-del-proyecto)
+2. [Objetivos](#2-objetivos)
+3. [Funcionalidades](#3-funcionalidades)
+4. [Arquitectura](#4-arquitectura)
+5. [Tecnologías utilizadas](#5-tecnologías-utilizadas)
+6. [Estructura del proyecto](#6-estructura-del-proyecto)
+7. [Requisitos previos](#7-requisitos-previos)
+8. [Instalación y ejecución local](#8-instalación-y-ejecución-local)
+9. [Variables de entorno](#9-variables-de-entorno)
+10. [Roles y permisos](#10-roles-y-permisos)
+11. [Flujo de compras, pagos y reservas](#11-flujo-de-compras-pagos-y-reservas)
+12. [API REST y documentación](#12-api-rest-y-documentación)
+13. [Seguridad](#13-seguridad)
+14. [Despliegue](#14-despliegue)
+15. [Scripts auxiliares](#15-scripts-auxiliares)
+16. [Autora](#16-autora)
 
 ---
 
-## Tecnologías utilizadas
+## 1. Descripción del proyecto
+
+Azyra Colombia es una plataforma web que busca facilitar la consulta y gestión de experiencias turísticas, permitiendo a los usuarios conocer servicios, descubrir eventos y realizar compras desde un mismo sitio.
+
+La aplicación cuenta con un sitio público y paneles privados según el tipo de usuario. Su arquitectura separa el frontend, el backend y la base de datos para organizar las responsabilidades y facilitar el mantenimiento del sistema.
+
+La plataforma integra funcionalidades de autenticación, administración de usuarios, gestión de servicios y eventos, reservas, mensajería, pedidos, pagos y un chatbot de atención.
+
+## 2. Objetivos
+
+### Objetivo general
+
+Desarrollar una aplicación web full stack para la gestión de servicios y experiencias turísticas, integrando tecnologías modernas de frontend y backend, persistencia de datos, autenticación y control de acceso mediante roles y permisos.
+
+### Objetivos específicos
+
+- Desarrollar una interfaz web interactiva y adaptable a diferentes dispositivos.
+- Implementar una API REST para gestionar la información de la aplicación.
+- Administrar usuarios mediante roles y permisos.
+- Facilitar la publicación y consulta de servicios turísticos y eventos.
+- Implementar un sistema de reservas y control de disponibilidad.
+- Desarrollar un flujo de compras mediante carrito, pedidos y pagos.
+- Integrar un chatbot para brindar información y orientación a los usuarios.
+- Desplegar la aplicación en un entorno de producción.
+
+## 3. Funcionalidades
+
+### 3.1. Sitio público
+
+- Página de inicio.
+- Página Nosotros.
+- Página de Contacto.
+- Catálogo de servicios turísticos.
+- Catálogo de eventos.
+- Visualización del detalle de servicios y eventos.
+- Carrusel de imágenes.
+- Navegación mediante menú principal.
+- Diseño adaptable a dispositivos móviles.
+- Botón flotante de WhatsApp.
+- Pie de página con información y enlaces.
+- Chatbot para orientar y responder consultas sobre la plataforma.
+
+### 3.2. Autenticación y registro
+
+- Inicio de sesión.
+- Registro de clientes.
+- Validación de formularios.
+- Recuperación de contraseña.
+- Gestión de sesiones.
+- Protección de rutas privadas.
+- Almacenamiento seguro de contraseñas mediante hash.
+- Control de acceso según roles y permisos.
+
+### 3.3. Panel de administración
+
+El administrador dispone de módulos para gestionar la plataforma:
+
+- **Usuarios:** creación, consulta, actualización, cambio de roles, activación, desactivación y eliminación.
+- **Empleados:** administración de empleados.
+- **Servicios:** gestión de servicios turísticos.
+- **Eventos:** creación, consulta, actualización y administración de eventos.
+- **Reservas:** consulta y gestión de reservas de servicios y eventos.
+- **Mensajes:** consulta y respuesta a mensajes.
+- **Roles y permisos:** configuración de permisos generales y personalizados.
+
+### 3.4. Panel de empleado
+
+Permite realizar las operaciones autorizadas de acuerdo con los permisos asignados:
+
+- Consultar servicios.
+- Crear servicios.
+- Consultar eventos.
+- Crear eventos.
+- Gestionar las reservas autorizadas.
+- Consultar y responder mensajes.
+
+Los eventos creados por empleados requieren aprobación administrativa antes de su publicación, de acuerdo con las reglas de negocio de la aplicación.
+
+Las operaciones de administración de usuarios, roles y permisos están restringidas al administrador.
+
+### 3.5. Panel de cliente
+
+El cliente dispone de un espacio personal que permite:
+
+- Consultar su resumen.
+- Consultar y actualizar sus datos personales.
+- Consultar sus reservas.
+- Consultar sus mensajes y las respuestas recibidas.
+- Consultar sus pedidos.
+- Acceder al carrito de compras.
+
+### 3.6. Servicios turísticos y eventos
+
+- Consulta de servicios y eventos disponibles.
+- Visualización de información y detalles.
+- Gestión administrativa de los registros.
+- Almacenamiento y visualización de imágenes.
+- Control de capacidad y disponibilidad.
+- Gestión de aprobación de eventos creados por empleados.
+- Capacidad máxima establecida para los eventos: **30 personas**.
+
+### 3.7. Carrito y pedidos
+
+- Carrito persistente asociado al usuario.
+- Incorporación y administración de experiencias seleccionadas.
+- Gestión de pedidos.
+- Resumen de los productos y valores de la compra.
+- Inicio del proceso de checkout.
+- Consulta del historial de pedidos.
+- Seguimiento del estado de las compras.
+
+### 3.8. Pagos y reservas
+
+- Integración del flujo de pagos de Azyra Pay.
+- Verificación del resultado del pago desde el backend.
+- Actualización del estado de los pedidos.
+- Validación de disponibilidad antes de generar las reservas.
+- Creación automática de reservas confirmadas después de verificar el pago aprobado.
+- Consulta de las reservas generadas por las compras.
+
+### 3.9. Mensajes
+
+- Envío de mensajes por parte de los usuarios autenticados.
+- Consulta de conversaciones.
+- Respuesta a mensajes por parte de los usuarios autorizados.
+- Visualización de respuestas en el panel del cliente.
+- Control de acceso a las operaciones según permisos.
+
+---
+
+## 4. Arquitectura
+
+El proyecto está organizado en tres componentes principales:
+
+### Frontend – React
+
+Se encarga de la interfaz gráfica, navegación, formularios, validaciones visuales y comunicación con el backend mediante solicitudes HTTP.
+
+### Backend – FastAPI
+
+Procesa las solicitudes, valida los datos, aplica las reglas de negocio, controla la autenticación y autorización, y gestiona las operaciones sobre la base de datos.
+
+### Base de datos – PostgreSQL
+
+Almacena la información de usuarios, roles, permisos, servicios, eventos, reservas, pedidos, pagos, mensajes y demás registros de la aplicación.
+
+### Flujo general de funcionamiento
+
+```text
+                  USUARIO
+                     |
+                     v
+             FRONTEND - REACT
+                     |
+              Solicitudes HTTP
+                     |
+                     v
+             BACKEND - FASTAPI
+                     |
+          +----------+----------+
+          |          |          |
+          v          v          v
+        Routers   Services   Schemas
+          |          |
+          |     Reglas de negocio
+          |          |
+          +----------+
+                     |
+                     v
+                 SQLAlchemy
+                     |
+                     v
+              POSTGRESQL
+                  NEON
+```
+
+---
+
+## 5. Tecnologías utilizadas
 
 | Área | Tecnologías |
 |---|---|
@@ -35,222 +242,27 @@ Azyra Colombia es una plataforma web orientada a la gestión y consulta de servi
 | Base de datos | PostgreSQL (Neon) |
 | API | REST |
 | Validación | Pydantic |
-| Documentación | Swagger UI |
+| Documentación | Swagger UI / OpenAPI |
 | Imágenes | Cloudinary |
 | Control de versiones | Git y GitHub |
 | Despliegue | Render |
 
 ---
 
-## Tabla de contenido
+## 6. Estructura del proyecto
 
-1. [Descripción del proyecto](#1-descripción-del-proyecto)
-2. [Funcionalidades](#2-funcionalidades)
-3. [Arquitectura del proyecto](#3-arquitectura-del-proyecto)
-4. [Estructura de carpetas](#4-estructura-de-carpetas)
-5. [Requisitos previos](#5-requisitos-previos)
-6. [Instalación y ejecución local](#6-instalación-y-ejecución-local)
-7. [Variables de entorno](#7-variables-de-entorno)
-8. [Roles y permisos](#8-roles-y-permisos)
-9. [API REST y documentación](#9-api-rest-y-documentación)
-10. [Scripts auxiliares](#10-scripts-auxiliares)
-11. [Seguridad](#11-seguridad)
-12. [Despliegue](#12-despliegue)
-13. [Cumplimiento del entregable](#13-cumplimiento-del-entregable)
-14. [Autora](#14-autora)
-
----
-
-## 1. Descripción del proyecto
-
-Azyra Colombia es una aplicación web que integra un frontend desarrollado con React y un backend construido con FastAPI, conectado a una base de datos PostgreSQL alojada en Neon.
-
-El proyecto amplía el primer avance realizado con React y agrega funcionalidades para la administración de usuarios, empleados, servicios turísticos, eventos, reservas y mensajes.
-
-La aplicación cuenta con un sitio público y paneles privados para los diferentes tipos de usuarios.
-
-### Objetivo
-
-Desarrollar una aplicación web full stack que permita consultar y gestionar información turística, administrar servicios y eventos, controlar reservas y manejar usuarios mediante un sistema de autenticación, roles y permisos.
-
-## 2. Funcionalidades
-
-### 2.1. Sitio público
-
-- Página de inicio.
-- Página Nosotros.
-- Página de Contacto.
-- Consulta de servicios turísticos.
-- Consulta de eventos.
-- Visualización del detalle de servicios y eventos.
-- Carrusel de imágenes.
-- Navegación mediante menú principal.
-- Diseño adaptable a dispositivos móviles.
-- Botón flotante de WhatsApp.
-- Pie de página con información y enlaces del sitio.
-
-### 2.2. Autenticación y registro
-
-- Inicio de sesión.
-- Registro de clientes.
-- Validación de formularios.
-- Recuperación de contraseña.
-- Manejo de sesiones y autenticación.
-- Control de acceso a rutas protegidas.
-- Gestión de contraseñas mediante hash.
-
-### 2.3. Panel de administración
-
-El administrador cuenta con acceso a los módulos de gestión de la plataforma:
-
-- Usuarios.
-- Empleados.
-- Servicios.
-- Eventos.
-- Reservas.
-- Mensajes.
-- Roles y permisos.
-
-Permite realizar las operaciones administrativas autorizadas sobre los diferentes módulos.
-
-### 2.4. Panel de empleado
-
-Permite realizar las funciones operativas autorizadas, entre ellas:
-
-- Consultar servicios.
-- Crear servicios.
-- Consultar eventos.
-- Crear eventos.
-- Gestionar reservas.
-- Consultar y gestionar mensajes.
-
-Los eventos creados por empleados quedan pendientes de aprobación del administrador.
-
-El empleado no tiene permisos para editar o eliminar eventos, eliminar servicios ni administrar usuarios o roles.
-
-### 2.5. Panel de cliente
-
-El cliente cuenta con un espacio personal que permite:
-
-- Consultar su resumen.
-- Visualizar y actualizar sus datos personales.
-- Consultar sus reservas.
-- Consultar sus mensajes.
-
-### 2.6. Gestión de reservas
-
-- Registro y consulta de reservas.
-- Gestión de reservas de servicios y eventos.
-- Consulta de disponibilidad.
-- Cancelación de reservas.
-- Actualización de los cupos disponibles de los eventos cuando se cancela una reserva.
-- Capacidad máxima establecida para los eventos: **30 personas**.
-
----
-
-## 3. Arquitectura del proyecto
-
-El proyecto está dividido en dos aplicaciones principales:
-
-**Frontend — React + Vite**
-
-Se encarga de la interfaz gráfica, navegación, formularios, validaciones visuales y comunicación con el backend mediante solicitudes HTTP.
-
-**Backend — FastAPI**
-
-Se encarga de procesar las solicitudes, validar los datos, aplicar las reglas de negocio, controlar la autenticación y gestionar la comunicación con la base de datos.
-
-**Base de datos — PostgreSQL en Neon**
-
-Almacena la información de usuarios, empleados, servicios, eventos, reservas, permisos y demás datos de la aplicación.
-
-### Flujo general de funcionamiento
+El repositorio está dividido en dos aplicaciones principales:
 
 ```text
-                 USUARIO
-                    |
-                    v
-           FRONTEND - REACT
-                    |
-                    | Solicitudes HTTP
-                    v
-            BACKEND - FASTAPI
-                    |
-          ---------------------
-          |         |         |
-          v         v         v
-       Routers   Services  Schemas
-          |         |         |
-          |         v         |
-          |    Reglas de      |
-          |     negocio      |
-          |         |         |
-          --------- v ---------
-                    |
-                    v
-               SQLAlchemy
-                    |
-                    v
-             BASE DE DATOS
-             PostgreSQL Neon
-```
-
----
-
-## 4. Estructura de carpetas
-
-El repositorio está organizado de la siguiente manera:
-
-```text
-segundo_proyecto/
+mi_primer_proyecto_react/
 │
 ├── backend/
 │   ├── app/
 │   │   ├── database/
-│   │   │   ├── __init__.py
-│   │   │   └── conexion.py
-│   │   │
 │   │   ├── models/
-│   │   │   ├── __init__.py
-│   │   │   └── modelos.py
-│   │   │
 │   │   ├── routers/
-│   │   │   ├── auth.py
-│   │   │   ├── configuracion_flota.py
-│   │   │   ├── empleados.py
-│   │   │   ├── eventos.py
-│   │   │   ├── mensajes.py
-│   │   │   ├── reservas_eventos.py
-│   │   │   ├── reservas.py
-│   │   │   ├── servicios.py
-│   │   │   └── usuarios.py
-│   │   │
 │   │   ├── schemas/
-│   │   │   ├── auth.py
-│   │   │   ├── configuracion_flota.py
-│   │   │   ├── empleado.py
-│   │   │   ├── evento.py
-│   │   │   ├── mensaje.py
-│   │   │   ├── reserva_evento.py
-│   │   │   ├── reserva.py
-│   │   │   ├── servicio.py
-│   │   │   └── usuario.py
-│   │   │
 │   │   ├── services/
-│   │   │   ├── almacenamiento_service.py
-│   │   │   ├── auth_service.py
-│   │   │   ├── configuracion_flota_service.py
-│   │   │   ├── correo_service.py
-│   │   │   ├── empleado_service.py
-│   │   │   ├── evento_service.py
-│   │   │   ├── mensaje_service.py
-│   │   │   ├── recuperacion_service.py
-│   │   │   ├── reserva_evento_service.py
-│   │   │   ├── reserva_service.py
-│   │   │   ├── seguridad.py
-│   │   │   ├── servicio_service.py
-│   │   │   └── usuario_service.py
-│   │   │
 │   │   ├── __init__.py
 │   │   └── main.py
 │   │
@@ -266,23 +278,8 @@ segundo_proyecto/
 │   │   │   └── images/
 │   │   ├── components/
 │   │   │   ├── admin/
-│   │   │   │   ├── empleados/
-│   │   │   │   ├── eventos/
-│   │   │   │   ├── mensajes/
-│   │   │   │   ├── reservas/
-│   │   │   │   ├── servicios/
-│   │   │   │   └── usuarios/
 │   │   │   ├── cliente/
-│   │   │   ├── empleado/
-│   │   │   ├── Carousel.jsx
-│   │   │   ├── Footer.jsx
-│   │   │   ├── Header.jsx
-│   │   │   ├── InputField.jsx
-│   │   │   ├── RecoverPassword.jsx
-│   │   │   ├── RegisterModal.jsx
-│   │   │   ├── ScrollToTop.jsx
-│   │   │   └── WhatsAppButton.jsx
-│   │   │
+│   │   │   └── empleado/
 │   │   ├── hooks/
 │   │   ├── pages/
 │   │   ├── routes/
@@ -293,34 +290,33 @@ segundo_proyecto/
 │   │   ├── index.css
 │   │   └── main.jsx
 │   │
-│   ├── .gitignore
-│   ├── eslint.config.js
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json
 │   └── vite.config.js
 │
-└── .gitignore
+├── .gitignore
+└── README.md
 ```
 
-### Descripción de las principales carpetas del backend
+### Principales carpetas del backend
 
 | Carpeta o archivo | Responsabilidad |
 |---|---|
 | `database/` | Configuración y conexión con PostgreSQL. |
-| `models/` | Definición de los modelos de la base de datos. |
+| `models/` | Definición de los modelos de datos. |
 | `routers/` | Definición de las rutas y endpoints de la API. |
-| `schemas/` | Validación y estructura de los datos mediante Pydantic. |
-| `services/` | Lógica de negocio de la aplicación. |
+| `schemas/` | Validación y estructura de datos mediante Pydantic. |
+| `services/` | Implementación de la lógica de negocio. |
 | `main.py` | Inicialización de FastAPI y registro de los routers. |
 
-### Descripción de las principales carpetas del frontend
+### Principales carpetas del frontend
 
 | Carpeta | Responsabilidad |
 |---|---|
-| `components/` | Componentes reutilizables e interfaces de los módulos. |
+| `components/` | Componentes reutilizables y módulos de interfaz. |
 | `pages/` | Páginas principales de la aplicación. |
-| `routes/` | Configuración de rutas y protección de acceso. |
+| `routes/` | Configuración y protección de rutas. |
 | `services/` | Comunicación con los endpoints del backend. |
 | `hooks/` | Hooks personalizados. |
 | `utils/` | Funciones auxiliares y validaciones. |
@@ -328,7 +324,7 @@ segundo_proyecto/
 
 ---
 
-## 5. Requisitos previos
+## 7. Requisitos previos
 
 Para ejecutar el proyecto localmente se necesita:
 
@@ -336,22 +332,23 @@ Para ejecutar el proyecto localmente se necesita:
 - [Python](https://www.python.org/).
 - [Git](https://git-scm.com/).
 - Una base de datos PostgreSQL, por ejemplo [Neon](https://neon.tech/).
-- Un editor de código como Visual Studio Code.
+- Un editor de código, como Visual Studio Code.
 
 ---
 
-## 6. Instalación y ejecución local
+## 8. Instalación y ejecución local
 
-### 6.1. Clonar el repositorio
+### 8.1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/lineyaniris7-oss/mi_primer_proyecto_react.git
+
 cd mi_primer_proyecto_react
 ```
 
-### 6.2. Configurar el backend
+### 8.2. Configurar el backend
 
-Ingresar a la carpeta:
+Ingresar a la carpeta del backend:
 
 ```bash
 cd backend
@@ -375,9 +372,9 @@ Instalar las dependencias:
 pip install -r requirements.txt
 ```
 
-Crear el archivo `.env` tomando como referencia `.env.example` y completar las variables requeridas por la aplicación.
+Crear el archivo `.env` tomando como referencia `.env.example` y configurar las variables necesarias.
 
-Ejecutar el backend:
+Ejecutar el servidor:
 
 ```bash
 uvicorn app.main:app --reload
@@ -395,9 +392,9 @@ La documentación interactiva estará disponible en:
 http://127.0.0.1:8000/docs
 ```
 
-### 6.3. Configurar el frontend
+### 8.3. Configurar el frontend
 
-Abrir otra terminal y regresar a la carpeta raíz del proyecto. Después ingresar a `frontend`:
+Abrir una segunda terminal y regresar a la carpeta raíz del proyecto. Después ingresar a `frontend`:
 
 ```bash
 cd frontend
@@ -425,57 +422,130 @@ http://localhost:5173
 
 ---
 
-## 7. Variables de entorno
+## 9. Variables de entorno
 
-El proyecto utiliza variables de entorno para mantener separadas las configuraciones locales y las credenciales de los servicios externos.
+El proyecto utiliza variables de entorno para separar la configuración local de las credenciales de los servicios externos.
 
 ### Backend
 
-El backend utiliza el archivo:
+Archivo de configuración:
 
 ```text
 backend/.env
 ```
 
-La plantilla de referencia es:
+Plantilla de referencia:
 
 ```text
 backend/.env.example
 ```
 
-Se deben configurar allí las variables que utiliza la aplicación, como la clave secreta de autenticación, la duración de los tokens, la conexión a la base de datos y las credenciales de los servicios externos que estén habilitados.
+Se deben configurar las variables requeridas por la aplicación, como:
+
+- Conexión a la base de datos.
+- Claves secretas de autenticación.
+- Configuración de tokens.
+- Credenciales de servicios de correo.
+- Credenciales de almacenamiento de imágenes.
+- Configuración de servicios externos utilizados por la aplicación.
 
 ### Frontend
 
 El frontend utiliza variables de entorno de Vite, definidas en un archivo `.env` dentro de la carpeta `frontend`.
 
-Las variables públicas que necesite el frontend deben utilizar el prefijo `VITE_`.
+Las variables que deban estar disponibles en el frontend utilizan el prefijo `VITE_`.
 
-**Importante:** Los archivos `.env` contienen información privada y no deben publicarse en GitHub. En Render, estas variables se configuran desde el apartado de variables de entorno de cada servicio.
+**Importante:** Los archivos `.env` contienen información privada y no deben publicarse en GitHub. En Render, las variables se configuran desde el apartado correspondiente de cada servicio.
 
 ---
 
-## 8. Roles y permisos
+## 10. Roles y permisos
 
 La aplicación maneja tres roles principales:
 
 | Rol | Descripción |
 |---|---|
-| Administrador | Tiene control administrativo de la plataforma y gestiona usuarios, roles, permisos y módulos. |
-| Empleado | Realiza las operaciones autorizadas para su función, de acuerdo con los permisos asignados. |
-| Cliente | Consulta los servicios y eventos públicos y gestiona su información personal y sus reservas. |
+| **Administrador** | Tiene acceso a las funciones administrativas y gestiona usuarios, empleados, roles, permisos y módulos. |
+| **Empleado** | Realiza las operaciones autorizadas según los permisos asignados. |
+| **Cliente** | Consulta servicios y eventos, administra su información personal y accede a sus compras, pedidos y reservas. |
 
-El control de acceso se realiza mediante las rutas protegidas del frontend y las validaciones de autenticación y autorización del backend.
+### Control de acceso
 
-Los usuarios que se registran públicamente reciben el rol inicial de Cliente. Los roles privilegiados son asignados mediante la administración de usuarios y permisos.
+El sistema implementa un mecanismo de autorización basado en roles y permisos.
+
+- Los clientes se registran mediante el formulario público.
+- Los roles privilegiados son asignados mediante la administración de usuarios.
+- Los permisos determinan qué módulos y operaciones puede utilizar cada usuario.
+- Se pueden asignar permisos personalizados a usuarios.
+- Las operaciones protegidas se validan en el backend, además de controlar la visibilidad y disponibilidad de las opciones en el frontend.
 
 ---
 
-## 9. API REST y documentación
+## 11. Flujo de compras, pagos y reservas
 
-El backend está desarrollado con FastAPI y expone endpoints para la comunicación entre el frontend y la base de datos.
+Azyra Colombia separa el proceso de compra de la generación de reservas para mantener la integridad de las operaciones.
 
-La documentación interactiva se genera automáticamente mediante Swagger UI.
+### Flujo general
+
+```text
+          SELECCIÓN DE EXPERIENCIAS
+                     |
+                     v
+                CARRITO
+                     |
+                     v
+              INICIO DE CHECKOUT
+                     |
+                     v
+               PENDIENTE DE PAGO
+                     |
+                     v
+             VERIFICACIÓN DEL PAGO
+                     |
+             +-------+-------+
+             |               |
+             v               v
+          APROBADO         FALLIDO
+             |               |
+             v               v
+        PEDIDO PAGADO    PAGO FALLIDO
+             |
+             v
+      VALIDACIÓN DE DISPONIBILIDAD
+             |
+             v
+       GENERACIÓN DE RESERVAS
+             |
+             v
+       RESERVAS CONFIRMADAS
+```
+
+### Estados del pedido
+
+| Estado | Descripción |
+|---|---|
+| `carrito` | El usuario está organizando sus experiencias seleccionadas. |
+| `pendiente_pago` | Se inició el proceso de checkout. |
+| `pagado` | El backend verificó que el pago fue aprobado. |
+| `pago_fallido` | El pago no fue aprobado. |
+| `cancelado` | El pedido fue cancelado. |
+| `expirado` | El pedido superó el tiempo permitido para completar el proceso. |
+
+### Regla principal de generación de reservas
+
+Las reservas no se crean al agregar experiencias al carrito ni al iniciar el checkout.
+
+Únicamente después de que el backend verifica un pago aprobado y valida la disponibilidad se genera el pedido pagado y se crean automáticamente las reservas correspondientes en estado confirmado.
+
+Este flujo permite mantener separados los pedidos y las reservas, evitando generar reservas antes de que la compra haya sido aprobada.
+
+---
+
+## 12. API REST y documentación
+
+El backend está desarrollado con FastAPI y expone endpoints REST para la comunicación entre el frontend y la base de datos.
+
+La documentación de la API se genera automáticamente mediante OpenAPI y Swagger UI.
 
 ### Documentación en producción
 
@@ -512,37 +582,27 @@ http://127.0.0.1:8000/openapi.json
 - Reservas de eventos.
 - Mensajes.
 - Configuración de flota.
+- Pedidos.
+- Pagos.
+- Funcionalidades relacionadas con el chatbot.
 
 ### Métodos HTTP
 
 | Método | Uso |
 |---|---|
-| GET | Consultar información. |
-| POST | Crear registros o ejecutar operaciones. |
-| PUT | Actualizar información. |
-| PATCH | Actualizar parcialmente, cuando el endpoint lo permite. |
-| DELETE | Eliminar registros, cuando el endpoint lo permite. |
+| `GET` | Consultar información. |
+| `POST` | Crear registros o ejecutar operaciones. |
+| `PUT` | Actualizar información. |
+| `PATCH` | Actualizar parcialmente, cuando el endpoint lo permite. |
+| `DELETE` | Eliminar registros, cuando el endpoint lo permite. |
 
-Los endpoints y sus parámetros pueden consultarse directamente en Swagger.
-
----
-
-## 10. Scripts auxiliares
-
-El backend incluye scripts para realizar tareas administrativas sobre la base de datos.
-
-| Archivo | Función |
-|---|---|
-| `crear_admin.py` | Permite crear el usuario administrador inicial. |
-| `registrar_permisos_eventos.py` | Registra los permisos correspondientes al módulo de eventos. |
-
-Estos scripts se ejecutan desde la carpeta `backend`, con el entorno virtual activo y las variables de entorno correctamente configuradas.
+Los endpoints, parámetros, esquemas y respuestas pueden consultarse directamente en Swagger.
 
 ---
 
-## 11. Seguridad
+## 13. Seguridad
 
-El proyecto contempla las siguientes medidas:
+El proyecto contempla diferentes medidas de seguridad:
 
 - Almacenamiento de contraseñas mediante hash.
 - Uso de variables de entorno para credenciales y claves secretas.
@@ -550,15 +610,19 @@ El proyecto contempla las siguientes medidas:
 - Autenticación mediante tokens.
 - Validación de permisos en el backend.
 - Protección de rutas privadas en el frontend.
-- Validación de los datos recibidos por la API mediante esquemas.
+- Validación de datos recibidos por la API mediante esquemas.
+- Restricción de operaciones administrativas según el rol y los permisos.
+- Verificación del pago desde el backend antes de generar reservas.
 
-Los archivos `.env`, `.venv`, `node_modules` y `dist` no deben incluirse en el repositorio.
+Los archivos y carpetas `.env`, `.venv`, `node_modules` y `dist` no deben incluirse en el repositorio.
 
 ---
 
-## 12. Despliegue
+## 14. Despliegue
 
-El proyecto se encuentra desplegado y funcionando en Render. Sus componentes están publicados de manera independiente y conectados entre sí.
+Azyra Colombia se encuentra desplegado en producción mediante Render.
+
+Los componentes se publican de manera independiente y se comunican entre sí.
 
 ### Servicios utilizados
 
@@ -567,7 +631,7 @@ El proyecto se encuentra desplegado y funcionando en Render. Sus componentes est
 | Frontend | Render Static Site |
 | Backend | Render Web Service |
 | Base de datos | PostgreSQL en Neon |
-| Imágenes | Cloudinary |
+| Almacenamiento de imágenes | Cloudinary |
 
 ### Enlaces de producción
 
@@ -575,7 +639,7 @@ El proyecto se encuentra desplegado y funcionando en Render. Sus componentes est
 
 https://azyra-colombia-frontend.onrender.com
 
-**Backend – API**
+**Backend – API REST**
 
 https://azyra-colombia-backend.onrender.com
 
@@ -589,66 +653,55 @@ https://github.com/lineyaniris7-oss/mi_primer_proyecto_react
 
 ### Configuración de despliegue en Render
 
-**Frontend:**
+**Frontend**
 
-- Tipo de servicio: Static Site.
-- Root Directory: `frontend`.
-- Build Command: `npm install && npm run build`.
-- Publish Directory: `dist`.
+| Configuración | Valor |
+|---|---|
+| Tipo de servicio | Static Site |
+| Root Directory | `frontend` |
+| Build Command | `npm install && npm run build` |
+| Publish Directory | `dist` |
 
-**Backend:**
+**Backend**
 
-- Tipo de servicio: Web Service.
-- Root Directory: `backend`.
-- Build Command: `pip install -r requirements.txt`.
-- Start Command:
+| Configuración | Valor |
+|---|---|
+| Tipo de servicio | Web Service |
+| Root Directory | `backend` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port $PORT
-```
-
-El frontend consume la API publicada en Render. El backend se conecta a la base de datos PostgreSQL mediante sus variables de entorno y utiliza Cloudinary para la gestión de imágenes.
-
----
-
-## 13. Cumplimiento del entregable
-
-- [x] Aplicación desarrollada con React y Vite.
-- [x] Integración de Tailwind CSS.
-- [x] Uso de React Router DOM.
-- [x] Componentes reutilizables.
-- [x] Header y Footer.
-- [x] Carrusel de imágenes.
-- [x] Navegación entre páginas.
-- [x] Formularios y validaciones.
-- [x] Inicio de sesión y registro.
-- [x] Recuperación de contraseña.
-- [x] Panel administrativo.
-- [x] Panel de empleado.
-- [x] Panel de cliente.
-- [x] Gestión de usuarios y permisos.
-- [x] Gestión de servicios y eventos.
-- [x] Gestión de reservas.
-- [x] Módulo de mensajes.
-- [x] Backend con FastAPI.
-- [x] API REST.
-- [x] Documentación Swagger.
-- [x] Conexión con PostgreSQL en Neon.
-- [x] Integración con Cloudinary.
-- [x] Repositorio en GitHub.
-- [x] Despliegue del frontend en Render.
-- [x] Despliegue del backend en Render.
-- [x] Comunicación entre frontend y backend.
-- [x] Verificación del funcionamiento de la aplicación desplegada.
+El frontend consume la API publicada en Render. El backend se conecta a PostgreSQL mediante las variables de entorno configuradas y utiliza Cloudinary para la gestión de imágenes.
 
 ---
 
-## 14. Autora
+## 15. Scripts auxiliares
+
+El backend incluye scripts para realizar tareas administrativas relacionadas con la configuración inicial de la aplicación.
+
+| Archivo | Función |
+|---|---|
+| `crear_admin.py` | Permite crear el usuario administrador inicial. |
+| `registrar_permisos_eventos.py` | Registra los permisos correspondientes al módulo de eventos. |
+
+Estos scripts deben ejecutarse desde la carpeta `backend`, con el entorno virtual activo y las variables de entorno correctamente configuradas.
+
+---
+
+## 16. Autora
 
 **Line Yaniris Galeano Patiño**
 
 Aprendiz SENA
 
+Ficha 3504434 – Trimestre 03
+
 Centro de Servicios y Gestión Empresarial
 
 Medellín, Antioquia, Colombia.
+
+---
+
+**Azyra Colombia**
+
+*Un país. Mil maravillas. Infinitas historias.*
